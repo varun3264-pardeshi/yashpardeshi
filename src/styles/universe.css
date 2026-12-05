@@ -823,6 +823,17 @@ body {
   color: var(--uv-gold);
 }
 
+/* Contact & Resume alternative mail providers */
+.uv-mail-alt-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.uv-mail-alt-row .uv-btn-ghost {
+  justify-content: center;
+}
+
 /* 07 — Contact & Resume */
 .uv-contact-box {
   display: grid;

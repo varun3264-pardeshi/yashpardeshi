@@ -76,9 +76,17 @@ export function UniverseSections({
     }
   };
 
-  const recruiterMailto = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-    'Opportunity for Yash Pardeshi — Internship / SWE / AI Role'
-  )}&body=${encodeURIComponent('Hi Yash,\n\nI came across your portfolio and would like to connect regarding an opportunity.\n\nRole:\nCompany:\n\nRegards,\n')}`;
+  const recruiterSubject = 'Opportunity for Yash Pardeshi — Internship / SWE / AI Role';
+  const recruiterBody =
+    'Hi Yash,\n\nI came across your portfolio and would like to connect regarding an opportunity.\n\nRole:\nCompany:\n\nRegards,\n';
+  const buildMailLinks = (subject: string, body: string) => ({
+    mailto: `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(PROFILE.email)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+  });
+  const recruiterLinks = buildMailLinks(recruiterSubject, recruiterBody);
+  const recruiterMailto = recruiterLinks.mailto;
+  const [formLinks, setFormLinks] = useState<ReturnType<typeof buildMailLinks> | null>(null);
 
   const handleContact = (e: FormEvent) => {
     e.preventDefault();
@@ -88,7 +96,9 @@ export function UniverseSections({
     }
     const subject = `Portfolio Inquiry from ${name.trim()}`;
     const body = `${msg.trim()}\n\n— ${name.trim()}\nReply to: ${email.trim()}`;
-    window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const links = buildMailLinks(subject, body);
+    setFormLinks(links);
+    window.location.href = links.mailto;
     setFormState('ok');
   };
 
@@ -592,6 +602,14 @@ export function UniverseSections({
                 <a href={recruiterMailto} className="uv-btn-gold" style={{ justifyContent: 'center' }}>
                   <Mail size={14} /> Email Me Directly
                 </a>
+                <div className="uv-mail-alt-row">
+                  <a href={recruiterLinks.gmail} target="_blank" rel="noreferrer" className="uv-btn-ghost">
+                    Send via Gmail
+                  </a>
+                  <a href={recruiterLinks.outlook} target="_blank" rel="noreferrer" className="uv-btn-ghost">
+                    Send via Outlook
+                  </a>
+                </div>
                 <button type="button" className="uv-btn-ghost" onClick={handleCopyEmail} style={{ justifyContent: 'space-between' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                     <Mail size={14} /> {PROFILE.email}
@@ -623,8 +641,20 @@ export function UniverseSections({
 
               {formState === 'err' && <div className="uv-mono-kicker" style={{ color: '#f87171' }}>Please complete all fields cleanly.</div>}
               {formState === 'ok' && (
-                <div className="uv-mono-kicker" style={{ color: '#86efac' }}>
-                  Your email app is opening with this message to {PROFILE.email}.
+                <div className="uv-mono-kicker" style={{ color: '#86efac', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <span>Opening your email app with this message to {PROFILE.email}.</span>
+                  {formLinks && (
+                    <span style={{ color: 'var(--uv-muted)' }}>
+                      Email app didn&apos;t open?{' '}
+                      <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                        Send via Gmail
+                      </a>{' '}
+                      ·{' '}
+                      <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                        Outlook
+                      </a>
+                    </span>
+                  )}
                 </div>
               )}
 
