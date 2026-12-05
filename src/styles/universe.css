@@ -1,0 +1,1025 @@
+:root {
+  --uv-obsidian: #08080C;
+  --uv-glass: rgba(18, 19, 25, 0.72);
+  --uv-glass-strong: rgba(24, 25, 34, 0.9);
+  --uv-border: rgba(235, 224, 195, 0.2);
+  --uv-border-strong: rgba(235, 224, 195, 0.45);
+  --uv-gold: #EFE6CF;
+  --uv-gold-warm: #D5C192;
+  --uv-text: #F6F3EB;
+  --uv-muted: rgba(246, 243, 235, 0.65);
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--uv-obsidian);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--uv-text);
+  background: var(--uv-obsidian);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed Fullscreen WebGL Canvas Background */
+.uv-canvas-layer,
+.uv-canvas-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, #161722 0%, #08080C 72%);
+}
+
+/* Persistent Minimal Top Navbar (Left "Y.", Right Clean Links) */
+.uv-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  padding: 22px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.uv-brand-mark {
+  pointer-events: auto;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--uv-text);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-shadow: 0 0 18px rgba(239, 230, 207, 0.35);
+}
+
+.uv-nav-links {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.uv-nav-links a {
+  color: var(--uv-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.uv-nav-links a:hover,
+.uv-nav-links a.active {
+  color: var(--uv-gold);
+  text-shadow: 0 0 12px rgba(239, 230, 207, 0.45);
+}
+
+.uv-scroll-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform-origin: 0%;
+  background: linear-gradient(90deg, rgba(239, 230, 207, 0.2), var(--uv-gold));
+  z-index: 95;
+}
+
+/* Foreground Scroll Sections Over Universe Canvas (no stacking context so fixed modals sit above navbar) */
+.uv-content {
+  position: relative;
+}
+
+.uv-chapter {
+  min-height: 100vh;
+  padding: 96px 40px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+
+.uv-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.uv-mono-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--uv-gold-warm);
+}
+
+.uv-serif-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: var(--uv-text);
+  margin: 8px 0 0;
+}
+
+.uv-serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--uv-gold);
+}
+
+/* 00 — Hero Vignette Cutout (Exact Portrait Blending Over Particle Words) */
+.uv-hero-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 90px 40px 38px;
+  overflow-x: clip;
+}
+
+.uv-hero-portrait-wrap {
+  position: relative;
+  margin: 0 auto;
+  width: min(440px, 78vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.uv-smoke-curtain-stage {
+  position: absolute;
+  inset: -40px -90px -20px;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.uv-smoke-puff {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  filter: blur(28px);
+}
+
+.uv-smoke-puff.puff-center {
+  background: radial-gradient(circle, rgba(235, 228, 210, 0.85) 0%, rgba(160, 155, 144, 0.48) 45%, transparent 74%);
+}
+
+.uv-smoke-puff.puff-left {
+  background: radial-gradient(circle at 42% 55%, rgba(220, 212, 194, 0.78) 0%, rgba(130, 126, 118, 0.42) 48%, transparent 72%);
+}
+
+.uv-smoke-puff.puff-right {
+  background: radial-gradient(circle at 58% 55%, rgba(220, 212, 194, 0.78) 0%, rgba(130, 126, 118, 0.42) 48%, transparent 72%);
+}
+
+.uv-hero-portrait-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: top center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  filter: contrast(1.05) brightness(0.95) drop-shadow(0 22px 45px rgba(0, 0, 0, 0.75));
+}
+
+.uv-hero-phase-pill {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--uv-border);
+  background: rgba(12, 13, 18, 0.62);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--uv-gold);
+}
+
+.uv-hero-corners {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  padding-top: 12px;
+}
+
+.uv-corner-block strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--uv-text);
+  margin-top: 4px;
+}
+
+.uv-corner-right {
+  text-align: right;
+}
+
+/* 01 — Halo Manifesto Centerpiece */
+.uv-enter-chapter {
+  text-align: center;
+  align-items: center;
+}
+
+.uv-manifesto-quote {
+  max-width: 780px;
+  margin: 18px auto 34px;
+  font-size: clamp(1.55rem, 3.1vw, 2.55rem);
+  line-height: 1.28;
+  font-weight: 400;
+  color: var(--uv-text);
+}
+
+.uv-enter-trio {
+  display: inline-flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 42px;
+}
+
+.uv-trio-item strong {
+  display: block;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--uv-text);
+}
+
+.uv-trio-item span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--uv-muted);
+}
+
+/* 01B — About Me Dossier Section */
+.uv-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.uv-about-copy {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uv-about-copy p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: rgba(246, 243, 235, 0.8);
+}
+
+.uv-about-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.uv-about-pillar {
+  border-radius: 12px;
+  border: 1px solid var(--uv-border);
+  background: rgba(16, 17, 24, 0.65);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  backdrop-filter: blur(8px);
+}
+
+.uv-about-pillar strong {
+  font-size: 13px;
+  color: var(--uv-gold);
+}
+
+.uv-about-pillar span {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--uv-muted);
+}
+
+.uv-about-dossier {
+  border-radius: 18px;
+  border: 1px solid var(--uv-border);
+  background: linear-gradient(165deg, rgba(22, 23, 30, 0.9), rgba(10, 11, 15, 0.94));
+  padding: 24px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+}
+
+.uv-about-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uv-about-row {
+  border-top: 1px dashed rgba(235, 224, 195, 0.16);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uv-about-row strong {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--uv-text);
+  line-height: 1.45;
+}
+
+/* 02 — Selected Work Floating 3D Slabs */
+.uv-work-chapter {
+  padding-top: 90px;
+  padding-bottom: 90px;
+  gap: 72px;
+}
+
+.uv-project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 44px;
+  padding: 28px 0;
+}
+
+.uv-project-row.reverse .uv-monolith-col {
+  order: -1;
+}
+
+.uv-project-text h3 {
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  margin: 10px 0 12px;
+  font-weight: 700;
+  line-height: 1.06;
+  color: var(--uv-text);
+}
+
+.uv-project-text p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--uv-muted);
+  max-width: 480px;
+  margin: 0 0 18px;
+}
+
+.uv-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.uv-glass-tag {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--uv-border);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--uv-gold);
+}
+
+.uv-proj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.uv-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--uv-border-strong);
+  background: linear-gradient(135deg, rgba(239, 230, 207, 0.16), rgba(213, 193, 146, 0.08));
+  color: var(--uv-gold);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.uv-btn-gold:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(239, 230, 207, 0.28), rgba(213, 193, 146, 0.16));
+  border-color: var(--uv-gold);
+}
+
+.uv-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--uv-border);
+  background: rgba(16, 17, 22, 0.55);
+  color: var(--uv-text);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.uv-btn-ghost:hover {
+  border-color: var(--uv-gold-warm);
+}
+
+/* 3D Tilted Monolith Slab Card Inside Selected Work */
+.uv-monolith-col {
+  perspective: 1100px;
+  display: flex;
+  justify-content: center;
+}
+
+.uv-monolith-slab {
+  width: min(350px, 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(239, 230, 207, 0.28);
+  background: linear-gradient(165deg, rgba(26, 27, 36, 0.92), rgba(10, 11, 15, 0.95));
+  padding: 20px;
+  box-shadow: 0 32px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transform: rotateY(-8deg) rotateX(4deg);
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+.uv-monolith-slab:hover {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-6px);
+  border-color: var(--uv-gold);
+}
+
+.uv-slab-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--uv-gold-warm);
+  margin-bottom: 14px;
+}
+
+.uv-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.uv-heat-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+
+.uv-scan-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.uv-scan-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(239, 230, 207, 0.75), rgba(239, 230, 207, 0.08));
+}
+
+.uv-gauge-ring {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 2px solid var(--uv-gold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 24px rgba(239, 230, 207, 0.2);
+}
+
+.uv-gauge-ring strong {
+  font-size: 18px;
+  color: var(--uv-gold);
+}
+
+/* 03 — The Toolkit Constellation HUD */
+.uv-toolkit-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 42px;
+  align-items: center;
+}
+
+.uv-toolkit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.uv-toolkit-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--uv-muted);
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uv-toolkit-btn.active,
+.uv-toolkit-btn:hover {
+  color: var(--uv-text);
+  background: rgba(239, 230, 207, 0.08);
+  border-color: var(--uv-border);
+}
+
+.uv-toolkit-cluster-head {
+  margin-bottom: 14px;
+  text-align: right;
+}
+
+.uv-toolkit-node-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.uv-star-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--uv-border-strong);
+  background: rgba(16, 17, 24, 0.72);
+  color: var(--uv-gold);
+  font-size: 12.5px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+/* 04 — By the Numbers */
+.uv-numbers-chapter {
+  justify-content: space-between;
+}
+
+.uv-numbers-bars-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: end;
+  margin: 36px 0;
+}
+
+.uv-bar-hud-card {
+  background: rgba(16, 17, 24, 0.72);
+  border: 1px solid var(--uv-border);
+  border-top: 2px solid var(--uv-gold);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.uv-bar-hud-card strong {
+  display: block;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  color: var(--uv-gold);
+}
+
+.uv-bar-hud-card span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--uv-muted);
+}
+
+/* 05 — Dedicated Experience Section Cards */
+.uv-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.uv-exp-card {
+  border-radius: 16px;
+  border: 1px solid var(--uv-border);
+  background: linear-gradient(165deg, rgba(22, 23, 30, 0.88), rgba(10, 11, 15, 0.92));
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.uv-exp-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--uv-gold);
+}
+
+.uv-exp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uv-exp-card h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--uv-text);
+}
+
+.uv-exp-org {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--uv-gold);
+}
+
+.uv-exp-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--uv-muted);
+}
+
+.uv-exp-bullets {
+  margin: 4px 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(246, 243, 235, 0.78);
+}
+
+.uv-exp-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.uv-cred-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--uv-border);
+  background: rgba(16, 17, 24, 0.72);
+  min-width: 240px;
+}
+
+.uv-cred-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--uv-text);
+  font-size: 12.5px;
+  width: 100%;
+}
+
+/* 06 — The Journey Tunnel */
+.uv-journey-card {
+  max-width: 520px;
+  background: rgba(12, 13, 18, 0.72);
+  border-left: 2px solid var(--uv-gold);
+  padding: 24px 28px;
+  backdrop-filter: blur(10px);
+}
+
+.uv-journey-year {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(3rem, 6vw, 4.8rem);
+  line-height: 0.95;
+  color: var(--uv-text);
+  margin: 10px 0 8px;
+}
+
+.uv-journey-role {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--uv-gold);
+}
+
+/* 06 — Credentials 3D Flip Cards */
+.uv-creds-arc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.uv-cred-flip-wrap {
+  perspective: 1200px;
+  min-height: 215px;
+}
+
+.uv-cred-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 215px;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.uv-cred-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backdrop-filter: blur(10px);
+}
+
+.uv-cred-front {
+  border: 1px solid var(--uv-border);
+  background: linear-gradient(165deg, rgba(22, 23, 30, 0.88), rgba(10, 11, 15, 0.92));
+  transition: border-color 0.25s ease;
+}
+
+.uv-cred-flip-wrap:hover .uv-cred-front {
+  border-color: var(--uv-gold);
+}
+
+.uv-cred-back {
+  transform: rotateY(180deg);
+  border: 1.5px solid var(--uv-gold);
+  background: linear-gradient(155deg, rgba(30, 29, 36, 0.96), rgba(12, 13, 18, 0.98));
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+
+.uv-cred-front h4 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--uv-text);
+  line-height: 1.35;
+}
+
+.uv-cred-back-summary {
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(246, 243, 235, 0.86);
+}
+
+.uv-flip-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--uv-gold);
+}
+
+/* 07 — Contact & Resume */
+.uv-contact-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  border-radius: 20px;
+  border: 1px solid var(--uv-border);
+  background: rgba(14, 15, 21, 0.86);
+  padding: 32px;
+  backdrop-filter: blur(14px);
+}
+
+.uv-input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--uv-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--uv-text);
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.uv-input:focus {
+  border-color: var(--uv-gold);
+}
+
+/* Modal */
+.uv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(5, 5, 8, 0.82);
+  backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.uv-modal-card {
+  width: min(1020px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #101117;
+  border: 1px solid var(--uv-border-strong);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uv-iframe {
+  width: 100%;
+  height: 500px;
+  max-height: 62vh;
+  border: 1px solid var(--uv-border);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .uv-navbar {
+    padding: 12px 16px 16px;
+    gap: 10px;
+    align-items: flex-start;
+    background: linear-gradient(180deg, rgba(8, 8, 12, 0.94) 0%, rgba(8, 8, 12, 0.78) 68%, rgba(8, 8, 12, 0) 100%);
+    backdrop-filter: blur(8px);
+  }
+  .uv-brand-mark {
+    font-size: 15.5px;
+  }
+  .uv-nav-links {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 12px;
+  }
+  .uv-nav-links a {
+    font-size: 11.5px;
+  }
+  .uv-chapter {
+    padding: 96px 18px 46px;
+    scroll-margin-top: 82px;
+  }
+  .uv-hero-stage {
+    padding: 88px 18px 34px;
+    scroll-margin-top: 82px;
+  }
+  .uv-hero-portrait-wrap {
+    width: min(330px, 74vw);
+  }
+  .uv-smoke-curtain-stage {
+    inset: -24px -36px -12px;
+  }
+  .uv-corner-right,
+  .uv-toolkit-cluster-head {
+    text-align: left;
+  }
+  .uv-toolkit-node-pills {
+    justify-content: flex-start;
+  }
+  .uv-work-chapter {
+    gap: 36px;
+    padding-top: 92px;
+    padding-bottom: 56px;
+  }
+  .uv-project-row {
+    gap: 24px;
+    padding: 14px 0;
+  }
+  .uv-monolith-slab {
+    transform: rotateY(-4deg) rotateX(2deg);
+  }
+  .uv-journey-card {
+    padding: 18px 20px;
+  }
+  .uv-about-grid,
+  .uv-project-row,
+  .uv-toolkit-grid,
+  .uv-exp-grid,
+  .uv-contact-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uv-about-pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uv-project-row.reverse .uv-monolith-col {
+    order: 0;
+  }
+  .uv-numbers-bars-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .uv-hero-corners {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .uv-corner-block strong {
+    font-size: 16.5px !important;
+  }
+  .uv-enter-trio {
+    gap: 24px 32px;
+  }
+  .uv-cred-search {
+    min-width: 0;
+    width: 100%;
+  }
+  .uv-creds-arc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uv-cred-flip-wrap,
+  .uv-cred-flip-inner {
+    min-height: 232px;
+  }
+  .uv-contact-box {
+    padding: 20px;
+    gap: 22px;
+    border-radius: 16px;
+  }
+  .uv-exp-card,
+  .uv-about-dossier {
+    padding: 18px;
+  }
+  .uv-modal-backdrop {
+    padding: 12px;
+  }
+  .uv-modal-card {
+    padding: 16px;
+    border-radius: 16px;
+    max-height: 94vh;
+  }
+  .uv-iframe {
+    height: 50vh;
+    min-height: 280px;
+  }
+  .uv-btn-gold,
+  .uv-btn-ghost {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .uv-brand-mark {
+    font-size: 14.5px;
+  }
+  .uv-nav-links {
+    gap: 6px 10px;
+  }
+  .uv-nav-links a {
+    font-size: 11px;
+  }
+  .uv-hero-portrait-wrap {
+    width: min(300px, 72vw);
+  }
+}

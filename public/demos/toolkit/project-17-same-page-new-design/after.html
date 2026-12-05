@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="terracotta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:;" />
+  <title>TECHNOVA 2026 — Redesigned Editorial Layout</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card-bg: #FFFFFF;
+      --card-border: #E2DDD2;
+      --accent-terracotta: #C2410C;
+      --accent-emerald: #047857;
+      --accent-amber: #B45309;
+      --text: #18181B;
+      --text-muted: #52525B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-top: 6px solid var(--accent-terracotta);
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(24, 24, 27, 0.06);
+    }
+
+    h1 {
+      font-size: 3.1rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+      line-height: 1.1;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-register {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 2.2rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: #FFFFFF;
+      background: var(--accent-terracotta);
+      box-shadow: 0 4px 14px rgba(194, 65, 12, 0.25);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-register:hover {
+      background: #9A3412;
+      transform: translateY(-2px);
+    }
+
+    .pill-track {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: #FFEDD5;
+      border: 1px solid #FDBA74;
+      padding: 0.45rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #9A3412;
+    }
+
+    .content-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 5px solid var(--accent-emerald);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      box-shadow: 0 4px 14px rgba(24, 24, 27, 0.05);
+    }
+
+    .content-card:nth-of-type(2) {
+      border-left-color: var(--accent-amber);
+    }
+
+    .content-card:nth-of-type(3) {
+      border-left-color: #7E22CE;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.55rem;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    li {
+      background: #FAF7F2;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.9rem 1.15rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .speaker-item {
+      background: #FAF7F2;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .venue-item {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Hero Header (Exact matching text) -->
+    <header class="hero-card">
+      <h1>TECHNOVA 2026</h1>
+      <p class="hero-subtitle">Three days of robotics, code and music.</p>
+      <a href="#" class="btn-register">Register now</a>
+      <div>
+        <p class="pill-track">Robotics · Hackathon · Music night</p>
+      </div>
+    </header>
+
+    <!-- Schedule Card (Exact matching text) -->
+    <section class="content-card">
+      <h2>Event Schedule</h2>
+      <ul>
+        <li>Day 1: Autonomous Rover Racing and RoboWars Championship</li>
+        <li>Day 2: 24-Hour AI Agent Hackathon with Industry Mentors</li>
+        <li>Day 3: EDM Music Night and Grand Awards Ceremony</li>
+      </ul>
+    </section>
+
+    <!-- Keynote Speakers (Exact matching text) -->
+    <section class="content-card">
+      <h2>Featured Keynote Speakers</h2>
+      <p class="speaker-item">Dr. Arvind Swaminathan · Chief Robotics Scientist at Apex Labs</p>
+      <p class="speaker-item">Priya Deshmukh · Principal AI Architect at Nova Systems</p>
+    </section>
+
+    <!-- Venue & Registration (Exact matching text) -->
+    <section class="content-card">
+      <h2>Venue & Registration</h2>
+      <p class="venue-item">Main University Auditorium, Knowledge Park Campus. Open to all engineering and science students across India.</p>
+      <p class="venue-item">Registration deadline: November 15, 2026. Free accommodation for outstation teams.</p>
+    </section>
+  </div>
+
+</body>
+</html>

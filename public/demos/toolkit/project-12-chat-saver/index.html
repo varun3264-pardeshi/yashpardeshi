@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="mulberry" data-theme-mode="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:;">
+  <title>Save AI Chats as Clean PDF or Markdown — Chat Saver</title>
+  <link rel="stylesheet" href="../assets/studio-ui.css">
+  <script src="../assets/security-auth.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      padding: 0.9rem 1.75rem;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      padding: 0.48rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover, .btn.active {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary) !important;
+      color: #ffffff !important;
+      border-color: var(--accent-primary) !important;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .chat-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-header {
+      padding: 1rem 1.25rem;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .chat-messages-container {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-height: 640px;
+      overflow-y: auto;
+    }
+
+    .msg-bubble {
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+      background: var(--bg-surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .msg-bubble.assistant {
+      background: var(--bg-canvas);
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .avatar-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .user .avatar-pill { background: var(--accent-secondary-soft); color: var(--accent-secondary); }
+    .assistant .avatar-pill { background: var(--accent-primary); color: #ffffff; }
+
+    .msg-body {
+      flex: 1;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      overflow-x: auto;
+    }
+
+    .msg-body pre {
+      background: #181512;
+      color: #F9F6F0;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin: 0.65rem 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .msg-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.65rem 0;
+      font-size: 0.8rem;
+    }
+
+    .msg-body th, .msg-body td {
+      border: 1px solid var(--border-strong);
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+    }
+
+    .msg-body th {
+      background: var(--bg-elevated);
+      font-weight: 700;
+    }
+
+    .exporter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .input-field {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.84rem;
+    }
+
+    @media print {
+      nav, .exporter-panel, #studio-security-ribbon, .msg-chk, .select-btns {
+        display: none !important;
+      }
+      main {
+        display: block;
+        padding: 0;
+      }
+      .chat-messages-container {
+        max-height: none;
+        overflow: visible;
+      }
+      .msg-bubble.unselected {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="brand">
+      <a href="../index.html" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; text-decoration: none;">← All Tools</a>
+      <span>💬 Save AI Chats as Clean PDF or Markdown</span>
+    </div>
+    <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+      <button class="btn active" id="btn-chatgpt" onclick="loadThread('chatgpt', this)">💬 ChatGPT Thread</button>
+      <button class="btn" id="btn-claude" onclick="loadThread('claude', this)">🤖 Claude Thread</button>
+      <button class="btn" id="btn-gemini" onclick="loadThread('gemini', this)">✨ Gemini Thread</button>
+      <button class="btn btn-primary" onclick="exportMarkdown()">📝 Export Markdown (.md)</button>
+      <button class="btn" onclick="exportPdf()">📄 Export PDF</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Left Chat Area -->
+    <div class="chat-stage">
+      <div class="chat-header">
+        <div>
+          <span style="font-size: 0.75rem; color: var(--accent-primary); text-transform: uppercase; font-weight: 800;" id="chat-platform-label">Platform: ChatGPT</span>
+          <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-main);" id="chat-title-text">Explain_RAG_Architectures_Deeply</div>
+        </div>
+        <div class="select-btns" style="display: flex; gap: 0.5rem; align-items:center; flex-wrap:wrap;">
+          <input type="search" id="chat-filter-input" placeholder="🔍 Search in chat..." style="padding:0.3rem 0.65rem; border-radius:8px; border:1px solid var(--border-strong); font-size:0.78rem; background:var(--bg-surface); color:var(--text-main); outline:none;" oninput="filterChatMessages(this.value)">
+          <button class="btn" style="font-size: 0.76rem;" onclick="selectAll(true)">☑ All</button>
+          <button class="btn" style="font-size: 0.76rem;" onclick="selectAll(false)">☐ None</button>
+          <button class="btn" style="font-size: 0.76rem;" onclick="selectAssistantOnly()">🤖 AI Only</button>
+        </div>
+      </div>
+
+      <div class="chat-messages-container" id="chat-messages-box"></div>
+    </div>
+
+    <!-- Right Control Panel -->
+    <div class="exporter-panel">
+      <div class="panel-card">
+        <div>
+          <h2 style="font-size: 1.1rem; font-weight: 800;">Export Summary</h2>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">Preserves code blocks, lists & Markdown tables</p>
+        </div>
+
+        <div>
+          <div class="stat-row">
+            <span style="color: var(--text-secondary);">Messages in Thread:</span>
+            <strong id="stat-total-msgs">6</strong>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-secondary);">Selected for Export:</span>
+            <strong style="color: var(--accent-primary);" id="stat-selected-msgs">6</strong>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-secondary);">Code Blocks Detected:</span>
+            <strong style="color: var(--status-ok);" id="stat-code-count">3</strong>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-secondary);">Comparison Tables:</span>
+            <strong id="stat-table-count">2</strong>
+          </div>
+        </div>
+
+        <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+          <strong>Auto-Generated Filename:</strong><br>
+          <code style="color: var(--accent-primary); font-weight: 700;" id="preview-filename">Explain_RAG_Architectures_Deeply.md</code>
+        </div>
+
+        <button class="btn btn-primary" style="justify-content: center; padding: 0.7rem;" onclick="exportMarkdown()">
+          📝 Download Markdown (.md)
+        </button>
+        <button class="btn" style="justify-content: center; padding: 0.7rem;" onclick="exportJson()">
+          💾 Download JSON (.json)
+        </button>
+        <button class="btn" style="justify-content: center; padding: 0.7rem;" onclick="exportPdf()">
+          📄 Print / Save Clean PDF
+        </button>
+      </div>
+
+      <div class="panel-card">
+        <div style="font-size: 0.95rem; font-weight: 800;">+ Add Custom Message to Thread</div>
+        <select id="new-msg-role" class="input-field">
+          <option value="User">User Question</option>
+          <option value="Assistant">AI Assistant Reply</option>
+        </select>
+        <textarea id="new-msg-text" class="input-field" style="min-height: 85px; resize: vertical;" placeholder="Paste any prompt, code block, or response to append..."></textarea>
+        <button class="btn" style="justify-content: center;" onclick="appendCustomMessage()">➕ Append to Conversation</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const THREADS = {
+      chatgpt: {
+        platform: "Platform: ChatGPT (GPT-4o)",
+        title: "Explain_RAG_Architectures_Deeply",
+        messages: [
+          {
+            role: "User",
+            text: "Can you explain Retrieval-Augmented Generation (RAG) simply and provide a Python implementation with a comparison table?"
+          },
+          {
+            role: "Assistant",
+            text: "Retrieval-Augmented Generation (RAG) grounds an LLM on your own verified documents before generating an answer.\n\n```python\ndef retrieve_context(query: str, vector_db, top_k: int = 3):\n    query_vec = embedder.encode(query)\n    matches = vector_db.search(query_vec, k=top_k)\n    return \"\\n---\\n\".join([m.text for m in matches])\n```\n\n| Approach | Freshness | Hallucination Risk | Cost |\n| :--- | :--- | :--- | :--- |\n| RAG Pipeline | Real-time updates | Very Low (Cited) | Low |\n| Fine-Tuning | Static cutoff | Moderate | High |"
+          },
+          {
+            role: "User",
+            text: "What chunk size and overlap should I use for technical PDFs?"
+          },
+          {
+            role: "Assistant",
+            text: "For technical manuals and lecture PDFs, a **400 to 512 token chunk** with a **10–15% sliding window overlap** preserves paragraph context and prevents formulas from splitting mid-sentence.\n\n```python\nfrom langchain.text_splitter import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter(\n    chunk_size=500,\n    chunk_overlap=60,\n    separators=[\"\\n\\n\", \"\\n\", \". \", \" \"]\n)\nchunks = splitter.split_text(raw_pdf_text)\n```"
+          },
+          {
+            role: "User",
+            text: "How do I combine keyword search (BM25) with vector search?"
+          },
+          {
+            role: "Assistant",
+            text: "Hybrid Search combines exact keyword matching (BM25) with semantic embeddings using **Reciprocal Rank Fusion (RRF)**:\n\n```python\ndef reciprocal_rank_fusion(bm25_ranks, dense_ranks, k=60):\n    scores = {}\n    for doc_id, rank in bm25_ranks.items():\n        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    for doc_id, rank in dense_ranks.items():\n        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    return sorted(scores.items(), key=lambda x: x[1], reverse=True)\n```\n\n| Retriever Type | Best For | Weakness |\n| :--- | :--- | :--- |\n| Sparse (BM25) | Exact part numbers, acronyms | Misses synonyms |\n| Dense Vector | Conceptual paraphrases | Weak on exact IDs |\n| Hybrid (RRF) | Both exact + semantic queries | Slightly higher latency |"
+          }
+        ]
+      },
+      claude: {
+        platform: "Platform: Claude 3.5 Sonnet",
+        title: "PostgreSQL_Indexing_and_Query_Tuning",
+        messages: [
+          {
+            role: "User",
+            text: "My PostgreSQL query on a 10M row orders table is taking 4.2 seconds. How do I optimize it?"
+          },
+          {
+            role: "Assistant",
+            text: "Use a **composite covering index** matching your `WHERE` filter and `ORDER BY` sort column so PostgreSQL performs an Index-Only Scan:\n\n```sql\nCREATE INDEX CONCURRENTLY idx_orders_customer_created\nON orders (customer_id, created_at DESC)\nINCLUDE (total_amount, status);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT order_id, total_amount, status\nFROM orders\nWHERE customer_id = 48291\nORDER BY created_at DESC\nLIMIT 20;\n```\n\n| Index Type | Ideal Use Case | Storage Overhead |\n| :--- | :--- | :--- |\n| B-Tree | Equality & range queries (`=`, `<`, `BETWEEN`) | Medium |\n| GIN | JSONB documents & full-text search arrays | High |\n| BRIN | Append-only time-series tables | Very Low |"
+          },
+          {
+            role: "User",
+            text: "How do I check if my index is actually being used?"
+          },
+          {
+            role: "Assistant",
+            text: "Query `pg_stat_user_indexes` to inspect live index scan counts vs sequential scans:\n\n```sql\nSELECT indexrelname AS index_name,\n       idx_scan AS index_scans,\n       pg_size_pretty(pg_relation_size(indexrelid)) AS index_size\nFROM pg_stat_user_indexes\nWHERE relname = 'orders'\nORDER BY idx_scan DESC;\n```"
+          }
+        ]
+      },
+      gemini: {
+        platform: "Platform: Google Gemini",
+        title: "React_Performance_and_Memoization",
+        messages: [
+          {
+            role: "User",
+            text: "When should I actually use useMemo and useCallback in React?"
+          },
+          {
+            role: "Assistant",
+            text: "Only reach for `useMemo` when a calculation is measurably slow (e.g., filtering 10,000+ rows) or when passing referentially stable props to a memoized child component.\n\n```javascript\nconst visibleItems = useMemo(() => {\n  return allItems.filter(item => item.Title.toLowerCase().includes(query));\n}, [allItems, query]);\n```\n\n| Hook | Caches | When to Use |\n| :--- | :--- | :--- |\n| `useMemo` | Computed result value | Expensive array/math transforms |\n| `useCallback` | Function reference | Callbacks passed to `React.memo` children |"
+          }
+        ]
+      }
+    };
+
+    let currentKey = 'chatgpt';
+    let chatTitle = THREADS.chatgpt.title;
+    let messages = JSON.parse(JSON.stringify(THREADS.chatgpt.messages));
+
+    function loadThread(key, btnEl) {
+      currentKey = key;
+      document.querySelectorAll('nav .btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const t = THREADS[key];
+      chatTitle = t.title;
+      messages = JSON.parse(JSON.stringify(t.messages));
+      document.getElementById('chat-platform-label').textContent = t.platform;
+      document.getElementById('chat-title-text').textContent = t.title;
+      document.getElementById('preview-filename').textContent = t.title + '.md';
+      renderChat();
+    }
+
+    function formatMessageContent(raw) {
+      let html = raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Code blocks
+      html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
+        return `<pre><code>${code.trim()}</code></pre>`;
+      });
+
+      // Markdown tables
+      html = html.replace(/((?:\|.*\|\n?)+)/g, (tableBlock) => {
+        const rows = tableBlock.trim().split('\n').filter(r => !r.includes(':---'));
+        if (rows.length < 2) return tableBlock;
+        let tHtml = '<table>';
+        rows.forEach((row, rIdx) => {
+          const cells = row.split('|').slice(1, -1).map(c => c.trim());
+          const tag = rIdx === 0 ? 'th' : 'td';
+          tHtml += '<tr>' + cells.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+        });
+        tHtml += '</table>';
+        return tHtml;
+      });
+
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML = '';
+      let codeCount = 0;
+      let tableCount = 0;
+
+      messages.forEach((m, idx) => {
+        if (m.text.includes('```')) codeCount += (m.text.match(/```/g) || []).length / 2;
+        if (m.text.includes('| :---')) tableCount += 1;
+
+        const div = document.createElement('div');
+        div.className = `msg-bubble ${m.role.toLowerCase()}`;
+        div.id = `msg-row-${idx}`;
+        div.innerHTML = `
+          <input type="checkbox" class="msg-chk" checked data-idx="${idx}" onchange="updateSelectedCount()" style="margin-top: 6px; width:16px; height:16px; accent-color:var(--accent-primary); cursor:pointer;">
+          <div class="avatar-pill">${m.role === 'User' ? 'U' : 'AI'}</div>
+          <div class="msg-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.3rem;">
+              <span style="font-weight: 800; font-size: 0.78rem; color: var(--text-muted);">${m.role.toUpperCase()} · MESSAGE #${idx + 1}</span>
+              <button type="button" id="copy-btn-${idx}" onclick="copyMessageTurn(${idx})" style="padding:0.18rem 0.55rem; font-size:0.72rem; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-elevated); color:var(--text-main); cursor:pointer;">📋 Copy</button>
+            </div>
+            <div>${formatMessageContent(m.text)}</div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      document.getElementById('stat-code-count').textContent = Math.floor(codeCount);
+      document.getElementById('stat-table-count').textContent = tableCount;
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const allChks = document.querySelectorAll('.msg-chk');
+      let checked = 0;
+      allChks.forEach((c, idx) => {
+        const row = document.getElementById(`msg-row-${idx}`);
+        if (c.checked) {
+          checked++;
+          if (row) row.classList.remove('unselected');
+        } else {
+          if (row) row.classList.add('unselected');
+        }
+      });
+      document.getElementById('stat-selected-msgs').textContent = checked;
+      document.getElementById('stat-total-msgs').textContent = messages.length;
+    }
+
+    function selectAll(state) {
+      document.querySelectorAll('.msg-chk').forEach(c => c.checked = state);
+      updateSelectedCount();
+    }
+
+    function selectAssistantOnly() {
+      document.querySelectorAll('.msg-chk').forEach((c, idx) => {
+        c.checked = messages[idx] && messages[idx].role === 'Assistant';
+      });
+      updateSelectedCount();
+    }
+
+    function appendCustomMessage() {
+      const role = document.getElementById('new-msg-role').value;
+      const text = document.getElementById('new-msg-text').value.trim();
+      if (!text) return;
+      messages.push({ role, text });
+      document.getElementById('new-msg-text').value = '';
+      renderChat();
+    }
+
+    function exportMarkdown() {
+      const selected = [];
+      document.querySelectorAll('.msg-chk').forEach(c => {
+        if (c.checked) {
+          selected.push(messages[parseInt(c.dataset.idx, 10)]);
+        }
+      });
+
+      if (!selected.length) {
+        alert('Please select at least one message to export.');
+        return;
+      }
+
+      let md = `# ${chatTitle.replace(/_/g, ' ')}\n\n*Exported via Chat Saver*\n\n---\n\n`;
+      selected.forEach((m, idx) => {
+        md += `### ${m.role} (Message ${idx + 1})\n\n${m.text}\n\n---\n\n`;
+      });
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${chatTitle}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    
+    function copyMessageTurn(idx) {
+      if (!messages[idx]) return;
+      navigator.clipboard.writeText(messages[idx].text).then(() => {
+        const btn = document.getElementById(`copy-btn-${idx}`);
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = old; }, 1800);
+        }
+      });
+      if (window.AudioHaptics) window.AudioHaptics.play('click');
+    }
+
+    function exportJson() {
+      const selected = [];
+      document.querySelectorAll('.msg-chk').forEach(c => {
+        if (c.checked) selected.push(messages[parseInt(c.dataset.idx, 10)]);
+      });
+      if (!selected.length) { alert('Please select at least one message.'); return; }
+      const payload = {
+        title: chatTitle,
+        exportedAt: new Date().toISOString(),
+        totalMessages: selected.length,
+        conversation: selected
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${chatTitle}.json`;
+      a.click();
+      if (window.AudioHaptics) window.AudioHaptics.play('pop');
+    }
+
+    function filterChatMessages(query) {
+      const q = (query || '').toLowerCase().trim();
+      messages.forEach((m, idx) => {
+        const row = document.getElementById(`msg-row-${idx}`);
+        if (!row) return;
+        const matches = !q || m.text.toLowerCase().includes(q) || m.role.toLowerCase().includes(q);
+        row.style.display = matches ? 'flex' : 'none';
+      });
+    }
+
+    function exportPdf() {
+      window.print();
+    }
+
+    renderChat();
+  </script>
+</body>
+</html>

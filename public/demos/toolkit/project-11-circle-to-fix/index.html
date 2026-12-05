@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="coral">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; connect-src 'self' data: blob:;" />
+  <title>Circle Any Website Bug to Generate a Fix (Tool 11)</title>
+  <link rel="stylesheet" href="../assets/studio-ui.css" />
+  <script src="../assets/security-auth.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .btn, .tool-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary, .tool-btn.active {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .stage-card, .inspector-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .sample-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.95rem;
+      position: relative;
+    }
+
+    .sample-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    /* Intentional Bugs vs Fixed States */
+    .pricing-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.75rem;
+      width: 165px;
+    }
+
+    .btn-buy-broken {
+      background: #E11D48;
+      color: #FFFFFF;
+      border: none;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      margin-top: 0.5rem;
+      width: 215px; /* Overflows 165px parent */
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .fixed-mode .btn-buy-broken {
+      width: 100%;
+      white-space: normal;
+      text-align: center;
+      background: #15803D;
+    }
+
+    .sample-nav {
+      display: flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.5rem;
+      border-radius: 8px;
+      gap: 0px; /* Cramped overlapping items */
+    }
+
+    .nav-broken-item {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.35rem;
+      margin-right: -8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .fixed-mode .nav-broken-item {
+      margin-right: 6px;
+    }
+
+    .broken-input-box {
+      width: 160px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.5rem;
+      border-radius: 8px;
+    }
+
+    .broken-input {
+      width: 220px; /* Overflows box */
+      padding: 0.35rem;
+      font-size: 0.76rem;
+      border: 1px solid #E11D48;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .fixed-mode .broken-input {
+      width: 100%;
+      border-color: #15803D;
+    }
+
+    .crooked-star {
+      display: inline-block;
+      transform: rotate(38deg) translateY(6px);
+      color: #E11D48;
+      transition: all 0.2s ease;
+    }
+
+    .fixed-mode .crooked-star {
+      transform: none;
+      color: #D97706;
+    }
+
+    .clipped-badge {
+      display: inline-block;
+      width: 90px;
+      height: 22px;
+      overflow: hidden;
+      background: #FEE2E2;
+      color: #991B1B;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .fixed-mode .clipped-badge {
+      width: auto;
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .prompt-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .screenshot-preview {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: var(--bg-canvas);
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="brand" style="display:flex; align-items:center; gap:0.6rem;">
+      <a href="../index.html" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; text-decoration: none;">← All Tools</a>
+      <span>Circle Any Website Bug to Generate a Fix</span>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items:center;">
+      <button class="tool-btn active" id="btn-circle" onclick="setShape('circle')">⭕ Circle</button>
+      <button class="tool-btn" id="btn-rect" onclick="setShape('rect')">⬛ Box</button>
+      <button class="tool-btn" id="btn-arrow" onclick="setShape('arrow')">↗ Arrow</button>
+      <select id="pen-color-select" style="padding:0.35rem 0.6rem; border-radius:8px; font-size:0.78rem; border:1px solid var(--border-strong); background:var(--bg-surface); color:var(--text-main);" onchange="setPenColor(this.value)">
+        <option value="#E11D48">🔴 Red Ink</option>
+        <option value="#F59E0B">🟡 Amber Ink</option>
+        <option value="#10B981">🟢 Emerald Ink</option>
+        <option value="#8B5CF6">🟣 Obsidian Purple</option>
+      </select>
+      <button class="btn btn-primary" onclick="triggerDrawingMode()">✏️ Draw on Page (Ctrl+Shift+X)</button>
+      <button class="btn" id="btn-toggle-fix" onclick="toggleLiveFix()">⚡ Apply Fix on Page (Before → After)</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Left Stage: 5 Website Component Samples -->
+    <div class="stage-card" id="live-stage">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h2 style="font-size: 1.15rem; font-weight: 800;">5 Website Layouts with UI Bugs</h2>
+          <p style="font-size: 0.82rem; color: var(--text-secondary);">Click <strong>Draw on Page</strong> and circle any broken item below, or click any item directly.</p>
+        </div>
+        <span id="fix-state-badge" style="font-size:0.75rem; font-weight:800; padding:0.25rem 0.6rem; border-radius:6px; background:var(--status-err-bg); color:var(--status-err);">
+          Showing: Broken State (Before Fix)
+        </span>
+      </div>
+
+      <div class="samples-grid">
+        <!-- Sample 1 -->
+        <div class="sample-box" onclick="inspectAndGeneratePrompt(document.getElementById('btn-buy-sample'))">
+          <div class="sample-label">1. Store Pricing Card</div>
+          <div class="pricing-card">
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">Annual Plan</div>
+            <div style="font-size: 1.3rem; font-weight: 800;">₹299</div>
+            <button class="btn-buy-broken" id="btn-buy-sample" type="button">Buy Annual Pass Now</button>
+          </div>
+        </div>
+
+        <!-- Sample 2 -->
+        <div class="sample-box" onclick="inspectAndGeneratePrompt(document.getElementById('nav-analytics-badge'))">
+          <div class="sample-label">2. Cramped Navbar</div>
+          <div class="sample-nav">
+            <span class="nav-broken-item">Home</span>
+            <span class="nav-broken-item" id="nav-analytics-badge">Analytics</span>
+            <span class="nav-broken-item">Billing</span>
+            <span class="nav-broken-item">Team</span>
+          </div>
+        </div>
+
+        <!-- Sample 3 -->
+        <div class="sample-box" onclick="inspectAndGeneratePrompt(document.getElementById('input-coupon-code'))">
+          <div class="sample-label">3. Checkout Input</div>
+          <div class="broken-input-box">
+            <input type="text" class="broken-input" id="input-coupon-code" value="DISCOUNT-2026-COUPON" readonly>
+          </div>
+        </div>
+
+        <!-- Sample 4 -->
+        <div class="sample-box" onclick="inspectAndGeneratePrompt(document.getElementById('review-stars-widget'))">
+          <div class="sample-label">4. Misaligned Icon</div>
+          <div style="font-size: 1.3rem; color: #D97706;" id="review-stars-widget">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span class="crooked-star">★</span>
+          </div>
+        </div>
+
+        <!-- Sample 5 -->
+        <div class="sample-box" onclick="inspectAndGeneratePrompt(document.getElementById('blog-status-tag'))">
+          <div class="sample-label">5. Clipped Status Tag</div>
+          <div>
+            <span class="clipped-badge" id="blog-status-tag">Published · 12 Min Read</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Inspector & Prompt Output -->
+    <div class="inspector-panel">
+      <div>
+        <h2 style="font-size: 1.15rem; font-weight: 800;">Extracted Element & Ready Prompt</h2>
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">Includes element HTML, computed CSS, note, and region snapshot.</p>
+      </div>
+
+      <div>
+        <label style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 700;">Your Note:</label>
+        <input type="text" id="dev-note" style="width: 100%; margin-top: 0.25rem; padding: 0.45rem 0.65rem; border-radius: 6px;" value="Text overflows card boundary on mobile screen." oninput="refreshActivePrompt()">
+      </div>
+
+      <div class="screenshot-preview">
+        <canvas id="snap-canvas" width="280" height="72" style="border-radius:6px; max-width:100%;"></canvas>
+        <div id="snap-caption" style="margin-top:0.2rem;">Captured Region Snapshot (Local Canvas)</div>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+          <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-secondary);">GENERATED PROMPT:</span>
+          <span id="copy-feedback" style="font-size: 0.75rem; color: var(--status-ok); font-weight: 700;"></span>
+        </div>
+        <div class="prompt-box" id="prompt-output"></div>
+      </div>
+
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-primary" style="flex:1; justify-content: center; padding: 0.6rem;" onclick="copyPrompt()">
+          📋 Copy Full Prompt
+        </button>
+        <button class="btn" onclick="toggleLiveFix()">
+          ⚡ Fix Element
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let activeShape = 'circle';
+    let isDrawing = false;
+    let startX = 0, startY = 0;
+    let canvasOverlay = null;
+    let lastInspectedEl = null;
+    let isFixed = false;
+
+    function setShape(s) {
+      activeShape = s;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('btn-' + s);
+      if (btn) btn.classList.add('active');
+    }
+
+    function triggerDrawingMode() {
+      if (canvasOverlay) return;
+      canvasOverlay = document.createElement('canvas');
+      canvasOverlay.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;cursor:crosshair;background:rgba(24,24,27,0.12);';
+      canvasOverlay.width = window.innerWidth;
+      canvasOverlay.height = window.innerHeight;
+      document.body.appendChild(canvasOverlay);
+
+      const ctx = canvasOverlay.getContext('2d');
+
+      canvasOverlay.onmousedown = (e) => {
+        isDrawing = true;
+        startX = e.clientX;
+        startY = e.clientY;
+      };
+
+      canvasOverlay.onmousemove = (e) => {
+        if (!isDrawing) return;
+        ctx.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+        ctx.strokeStyle = penColor;
+        ctx.lineWidth = 3;
+
+        const curX = e.clientX, curY = e.clientY;
+        if (activeShape === 'circle') {
+          const rx = Math.abs(curX - startX) / 2;
+          const ry = Math.abs(curY - startY) / 2;
+          const cx = Math.min(startX, curX) + rx;
+          const cy = Math.min(startY, curY) + ry;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (activeShape === 'rect') {
+          ctx.strokeRect(startX, startY, curX - startX, curY - startY);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(curX, curY);
+          ctx.stroke();
+        }
+      };
+
+      canvasOverlay.onmouseup = (e) => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        const centerX = (startX + e.clientX) / 2;
+        const centerY = (startY + e.clientY) / 2;
+        canvasOverlay.style.display = 'none';
+        const el = document.elementFromPoint(centerX, centerY);
+        canvasOverlay.remove();
+        canvasOverlay = null;
+        if (el) inspectAndGeneratePrompt(el);
+      };
+    }
+
+    function renderSnapshot(el, selector) {
+      const c = document.getElementById('snap-canvas');
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FAF7F2';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#E2DDD2';
+      ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+      ctx.fillStyle = '#18181B';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(selector.slice(0, 32), 16, 28);
+      ctx.font = '11px monospace';
+      ctx.fillStyle = '#52525B';
+      ctx.fillText((el.innerText || el.value || 'UI Element').trim().slice(0, 34), 16, 48);
+      ctx.strokeStyle = penColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(140, 36, 120, 26, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function inspectAndGeneratePrompt(el) {
+      lastInspectedEl = el;
+      const tag = el.tagName.toLowerCase();
+      const cls = el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '';
+      const id = el.id ? '#' + el.id : '';
+      const selector = `${tag}${id}${cls}`;
+      const note = document.getElementById('dev-note').value;
+      const rect = el.getBoundingClientRect();
+      const compStyle = window.getComputedStyle(el);
+      const relevantCss = `width: ${compStyle.width}; height: ${compStyle.height}; padding: ${compStyle.padding}; overflow: ${compStyle.overflow};`;
+      const htmlSnippet = el.outerHTML.slice(0, 220);
+
+      renderSnapshot(el, selector);
+
+      const promptText = `Fix ${selector}: ${note}\n\nElement HTML:\n${htmlSnippet}\n\nComputed CSS (${Math.round(rect.width)}x${Math.round(rect.height)}px):\n${relevantCss}\n\n[Screenshot attached]`;
+      document.getElementById('prompt-output').innerText = promptText;
+    }
+
+    function refreshActivePrompt() {
+      if (lastInspectedEl) inspectAndGeneratePrompt(lastInspectedEl);
+    }
+
+    function toggleLiveFix() {
+      isFixed = !isFixed;
+      const stage = document.getElementById('live-stage');
+      const badge = document.getElementById('fix-state-badge');
+      const btn = document.getElementById('btn-toggle-fix');
+      stage.classList.toggle('fixed-mode', isFixed);
+      if (isFixed) {
+        badge.textContent = '✓ Showing: Fixed State (After Fix)';
+        badge.style.background = 'var(--status-ok-bg)';
+        badge.style.color = 'var(--status-ok)';
+        btn.textContent = '↩ Revert to Broken State';
+      } else {
+        badge.textContent = 'Showing: Broken State (Before Fix)';
+        badge.style.background = 'var(--status-err-bg)';
+        badge.style.color = 'var(--status-err)';
+        btn.textContent = '⚡ Apply Fix on Page (Before → After)';
+      }
+      refreshActivePrompt();
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('prompt-output').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const fb = document.getElementById('copy-feedback');
+        fb.textContent = '✓ Copied to clipboard!';
+        setTimeout(() => { fb.textContent = ''; }, 2500);
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.code === 'KeyX') {
+        e.preventDefault();
+        triggerDrawingMode();
+      }
+    });
+
+    inspectAndGeneratePrompt(document.getElementById('btn-buy-sample'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; connect-src 'self' data: blob:;" />
+  <title>Everyday Digital Toolkit — 17 Practical Tools</title>
+  <link rel="stylesheet" href="assets/studio-ui.css" />
+  <script src="assets/security-auth.js" defer></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hub-header {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2.25rem 1.5rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hub-title {
+      font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 0.4rem;
+    }
+
+    .hub-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 640px;
+    }
+
+    /* Controls Bar: Search + Category Filter */
+    .controls-bar {
+      max-width: 1280px;
+      margin: 1.25rem auto 0.75rem;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      max-width: 380px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.62rem 1rem 0.62rem 2.25rem;
+      font-size: 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+    }
+
+    .filter-tab.active {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    /* Tools Grid */
+    .projects-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .tool-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-4px) scale(1.008);
+      box-shadow: var(--shadow-md);
+      border-color: var(--card-tone, var(--accent-primary));
+    }
+
+    .tool-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-color-bar {
+      height: 5px;
+      width: 100%;
+      background: var(--card-tone, var(--accent-primary));
+    }
+
+    .card-body {
+      padding: 1.25rem 1.35rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .project-code {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--card-soft, #FFEDD5);
+      color: var(--card-tone, #9A3412);
+    }
+
+    .project-cat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .what-it-does-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .what-it-does-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .card-actions {
+      padding: 0.8rem 1.35rem;
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tool-feature-hint {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .open-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #FFFFFF;
+      background: var(--card-tone, var(--accent-primary));
+      transition: all 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .open-tool-btn:hover {
+      opacity: 0.95;
+      transform: translateX(3px);
+      box-shadow: 0 4px 12px var(--card-soft);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hub-header">
+    <div>
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.35rem;">
+        <span class="oneui-chip" style="background:var(--accent-primary-soft); color:var(--accent-primary);">⚡ Modern Studio Architecture</span>
+        <span class="oneui-chip" style="background:var(--bg-elevated); color:var(--text-muted); border:1px solid var(--border-color);">100% Offline Vault</span>
+      </div>
+      <h1 class="hub-title">Everyday Digital Toolkit</h1>
+      <p class="hub-subtitle">
+        17 practical, self-contained tools for documents, exam photos, billing, study, and browser productivity.
+      </p>
+    </div>
+
+    <!-- Quick Actions Toolbar -->
+    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+      <button class="oneui-pill-tab" onclick="window.openCommandPalette && window.openCommandPalette()" title="Press Ctrl+K anytime">
+        <span>⚡ Quick Search (Ctrl+K)</span>
+      </button>
+
+      <!-- Theme Palette Picker -->
+      <div class="palette-dots" style="padding:0.3rem 0.6rem;" title="Switch Color Theme">
+        <span class="palette-dot" data-p="obsidian" style="background:#8B5CF6;" title="Obsidian Dark" onclick="window.StudioSecurity && window.StudioSecurity.applyPalette('obsidian')"></span>
+        <span class="palette-dot active" data-p="terracotta" style="background:#C2410C;" title="Terracotta" onclick="window.StudioSecurity && window.StudioSecurity.applyPalette('terracotta')"></span>
+        <span class="palette-dot" data-p="emerald" style="background:#047857;" title="Emerald" onclick="window.StudioSecurity && window.StudioSecurity.applyPalette('emerald')"></span>
+        <span class="palette-dot" data-p="mulberry" style="background:#7E22CE;" title="Mulberry" onclick="window.StudioSecurity && window.StudioSecurity.applyPalette('mulberry')"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-bar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        id="tool-search"
+        class="search-input"
+        placeholder="Search tools or press Ctrl+K (pdf, photo, resume, bill, etc.)..."
+        oninput="filterCards()"
+      />
+    </div>
+
+    <div class="filter-tabs" id="category-filter-bar">
+      <button class="filter-tab active" onclick="setSectionFilter('all', this)">All 17 Tools</button>
+      <button class="filter-tab" onclick="setSectionFilter('sec-a', this)">Document & Study Tools (5)</button>
+      <button class="filter-tab" onclick="setSectionFilter('sec-b', this)">Mobile Apps & Games (3)</button>
+      <button class="filter-tab" onclick="setSectionFilter('sec-c', this)">Browser Extensions (6)</button>
+      <button class="filter-tab" onclick="setSectionFilter('sec-d', this)">Media, Viva & Design (3)</button>
+    </div>
+  </section>
+
+  <main class="projects-grid" id="tools-grid">
+
+    <!-- TOOL 01 -->
+    <article class="tool-card" data-section="sec-a" style="--card-tone: #C2410C; --card-soft: #FFEDD5;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 01 · PDF Studio</span>
+            <span class="project-cat-label">Documents</span>
+          </div>
+          <h2 class="what-it-does-title">Edit, Merge & Convert PDF Files</h2>
+          <p class="what-it-does-desc">
+            Merge multiple PDFs, split pages, rotate, reorder, compress size, draw signatures, redact private text, and add watermarks.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">29 PDF Tools · Offline</span>
+        <a href="project-01-pdf-studio/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 02 -->
+    <article class="tool-card" data-section="sec-a" style="--card-tone: #047857; --card-soft: #D1FAE5;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 02 · Form Photo Fixer</span>
+            <span class="project-cat-label">Photos & Forms</span>
+          </div>
+          <h2 class="what-it-does-title">Resize Photo & Signature for Exam Forms</h2>
+          <p class="what-it-does-desc">
+            Crop passport photos and signatures with a face guide and compress them to exact UPSC, SSC, IBPS, or custom KB limits.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">3.5×4.5 cm · Exact KB Limit</span>
+        <a href="project-02-form-photo-fixer/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 03 -->
+    <article class="tool-card" data-section="sec-a" style="--card-tone: #7E22CE; --card-soft: #F3E8FF;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 03 · Resume Builder</span>
+            <span class="project-cat-label">Career</span>
+          </div>
+          <h2 class="what-it-does-title">Build & Print Your A4 Resume</h2>
+          <p class="what-it-does-desc">
+            Fill your details on the left and watch a clean A4 resume update live on the right. Switch between 3 templates and export PDF.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">3 Layouts · Drag Sections</span>
+        <a href="project-03-resume-builder/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 04 -->
+    <article class="tool-card" data-section="sec-a" style="--card-tone: #B45309; --card-soft: #FEF3C7;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 04 · CBT Mock Test</span>
+            <span class="project-cat-label">Practice Exam</span>
+          </div>
+          <h2 class="what-it-does-title">Take Practice Mock Tests with Timer</h2>
+          <p class="what-it-does-desc">
+            Run full-screen computer-based mock exams with a question status palette, auto-saved timer, negative marking, and instant scorecards.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Timer + Question Palette</span>
+        <a href="project-04-cbt-mock-test/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 05 -->
+    <article class="tool-card" data-section="sec-a" style="--card-tone: #BE185D; --card-soft: #FCE7F3;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 05 · Scribbly Notes</span>
+            <span class="project-cat-label">Study Notes</span>
+          </div>
+          <h2 class="what-it-does-title">Convert Typed Text into Handwritten Pages</h2>
+          <p class="what-it-does-desc">
+            Turn plain typed notes into natural-looking handwritten notebook pages with 3 handwriting styles, ink colors, and multi-page flow.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">3 Fonts · Lined & Grid Paper</span>
+        <a href="project-05-scribbly-notes/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 06 -->
+    <article class="tool-card" data-section="sec-b" style="--card-tone: #E11D48; --card-soft: #FFE4E6;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 06 · Reel Monster</span>
+            <span class="project-cat-label">Screen Wellbeing</span>
+          </div>
+          <h2 class="what-it-does-title">Track & Control Daily Short-Video Watching</h2>
+          <p class="what-it-does-desc">
+            Floating companion bubble that counts every Reel or Short you watch, grows through 4 stages, and tracks your 7-day viewing history.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Manual & Auto Modes · 7-Day Chart</span>
+        <a href="project-06-reel-monster/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 07 -->
+    <article class="tool-card" data-section="sec-b" style="--card-tone: #15803D; --card-soft: #DCFCE7;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 07 · Bill Book</span>
+            <span class="project-cat-label">Shop Billing</span>
+          </div>
+          <h2 class="what-it-does-title">Make Shop Bills & Instant UPI QR Codes</h2>
+          <p class="what-it-does-desc">
+            Create itemized shop bills with quantity, discount, and GST, generate a dynamic UPI QR code for the exact total, and share receipt images.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Live UPI QR · Receipt PNG</span>
+        <a href="project-07-bill-book/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 08 -->
+    <article class="tool-card" data-section="sec-b" style="--card-tone: #D97706; --card-soft: #FEF3C7;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 08 · Auto Rally</span>
+            <span class="project-cat-label">Arcade Game</span>
+          </div>
+          <h2 class="what-it-does-title">Drive an Auto-Rickshaw Through City Traffic</h2>
+          <p class="what-it-does-desc">
+            Steer an auto-rickshaw across 3 laps with keyboard or touch controls, dodge obstacles, grab chai turbo boosts, and beat your best time.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">3 Laps · Sound & Lap Records</span>
+        <a href="project-08-auto-rally/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 09 -->
+    <article class="tool-card" data-section="sec-c" style="--card-tone: #9A3412; --card-soft: #FFEDD5;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 09 · YouTube Focus Board</span>
+            <span class="project-cat-label">Browser Extension</span>
+          </div>
+          <h2 class="what-it-does-title">Watch YouTube Lectures Without Distractions</h2>
+          <p class="what-it-does-desc">
+            Hide YouTube Shorts, recommendations, and comments, unlock 60-minute study sessions with an intention gate, and save timestamped notes.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Shorts Blocker · Timestamp Notes</span>
+        <a href="project-09-youtube-focus-board/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 10 -->
+    <article class="tool-card" data-section="sec-c" style="--card-tone: #3F6212; --card-soft: #ECFCCB;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 10 · Job Clipper</span>
+            <span class="project-cat-label">Browser Extension</span>
+          </div>
+          <h2 class="what-it-does-title">Save & Track Your Job Applications</h2>
+          <p class="what-it-does-desc">
+            Clip job roles, companies, links, and deadlines in 1 click, drag cards across Saved, Applied, Interview, and Result, and export CSV.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">4-Stage Board · CSV Export</span>
+        <a href="project-10-job-clipper/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 11 -->
+    <article class="tool-card" data-section="sec-c" style="--card-tone: #BE123C; --card-soft: #FFE4E6;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 11 · Circle to Fix</span>
+            <span class="project-cat-label">Browser Extension</span>
+          </div>
+          <h2 class="what-it-does-title">Circle Any Website Bug to Generate a Fix</h2>
+          <p class="what-it-does-desc">
+            Draw a circle, box, or arrow over any broken webpage element to extract its HTML/CSS code and copy a ready-to-use fix prompt.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Screen Draw · Live Bug Fixer</span>
+        <a href="project-11-circle-to-fix/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 12 -->
+    <article class="tool-card" data-section="sec-c" style="--card-tone: #065F46; --card-soft: #D1FAE5;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 12 · Chat Saver</span>
+            <span class="project-cat-label">Browser Extension</span>
+          </div>
+          <h2 class="what-it-does-title">Save AI Chats as Clean PDF or Markdown</h2>
+          <p class="what-it-does-desc">
+            Export full or selected messages from AI chat threads into clean Markdown or PDF files while keeping code blocks and tables intact.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Markdown & PDF · Code Intact</span>
+        <a href="project-12-chat-saver/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 13 -->
+    <article class="tool-card" data-section="sec-c" style="--card-tone: #6B21A8; --card-soft: #F3E8FF;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 13 · Style Spy</span>
+            <span class="project-cat-label">Browser Extension</span>
+          </div>
+          <h2 class="what-it-does-title">Inspect Colors & Fonts on Any Webpage</h2>
+          <p class="what-it-does-desc">
+            See any webpage's colors ranked by usage, inspect its fonts and sizes, save named style kits, and export ready-to-paste CSS variables.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Color Rank · CSS Kit Export</span>
+        <a href="project-13-style-spy/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 14 -->
+    <article class="tool-card" data-section="sec-c" style="--card-tone: #92400E; --card-soft: #FEF3C7;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 14 · Tab Goblin</span>
+            <span class="project-cat-label">Browser Extension</span>
+          </div>
+          <h2 class="what-it-does-title">Put Unused Browser Tabs to Sleep</h2>
+          <p class="what-it-does-desc">
+            Rank open tabs by idle time, protect important tabs on your Keep List, put inactive tabs to sleep to free RAM, and save tab sessions.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">RAM Saver · Session Restore</span>
+        <a href="project-14-tab-goblin/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 15 -->
+    <article class="tool-card" data-section="sec-d" style="--card-tone: #C2410C; --card-soft: #FFEDD5;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 15 · One-Minute Reel Cut</span>
+            <span class="project-cat-label">Video Editor</span>
+          </div>
+          <h2 class="what-it-does-title">Cut Long Videos into 60-Second Vertical Reels</h2>
+          <p class="what-it-does-desc">
+            Strip silences and filler words from raw talking videos, crop to 9:16 portrait around the speaker, and burn in highlighted captions.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">9:16 Portrait · Auto Captions</span>
+        <a href="project-15-one-minute-reel-cut/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 16 -->
+    <article class="tool-card" data-section="sec-d" style="--card-tone: #7E22CE; --card-soft: #F3E8FF;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 16 · /viva Examiner Skill</span>
+            <span class="project-cat-label">Study Examiner</span>
+          </div>
+          <h2 class="what-it-does-title">Practice Viva Questions from Your Study Notes</h2>
+          <p class="what-it-does-desc">
+            Load your study notes or pick a topic to practice 5 one-by-one viva questions with instant feedback, scoring, and page revision pointers.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">5-Question Viva · Custom Notes</span>
+        <a href="project-16-your-own-skill/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+    <!-- TOOL 17 -->
+    <article class="tool-card" data-section="sec-d" style="--card-tone: #3F6212; --card-soft: #ECFCCB;">
+      <div>
+        <div class="card-color-bar"></div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <span class="project-code">Tool 17 · Page Redesign Studio</span>
+            <span class="project-cat-label">UI/UX Comparison</span>
+          </div>
+          <h2 class="what-it-does-title">Compare Old vs Redesigned Webpage Side-by-Side</h2>
+          <p class="what-it-does-desc">
+            Compare `before.html` and `after.html` built with the exact same words across desktop and mobile viewports.
+          </p>
+        </div>
+      </div>
+      <div class="card-actions">
+        <span class="tool-feature-hint">Before vs After · Mobile Check</span>
+        <a href="project-17-same-page-new-design/index.html" class="open-tool-btn">Open Tool →</a>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>
+    <p>Everyday Digital Toolkit · 17 Self-Contained Offline Tools · Protected with Local PIN Lock & Input Sanitization</p>
+  </footer>
+
+    <script>
+    let currentSection = 'all';
+
+    function setSectionFilter(sec, btn) {
+      currentSection = sec;
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterCards();
+      if (window.AudioHaptics) window.AudioHaptics.play('click');
+    }
+
+    function filterCards() {
+      const q = (document.getElementById('tool-search').value || '').toLowerCase().trim();
+      const cards = document.querySelectorAll('.tool-card');
+      cards.forEach(card => {
+        const matchSec = currentSection === 'all' || card.dataset.section === currentSection;
+        const matchText = !q || card.innerText.toLowerCase().includes(q);
+        card.style.display = (matchSec && matchText) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
