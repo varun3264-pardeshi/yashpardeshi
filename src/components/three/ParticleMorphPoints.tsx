@@ -109,8 +109,9 @@ export function ParticleMorphPoints({
     if (!pts) return;
 
     const progress = scrollRef?.current ?? 0;
-    const scrollFade = 1 - THREE.MathUtils.clamp((progress - 0.012) / 0.048, 0, 1);
     const isPortrait = frameSize.width / Math.max(1, frameSize.height) < 0.85;
+    const scrollFade =
+      1 - THREE.MathUtils.clamp((progress - (isPortrait ? 0.003 : 0.01)) / (isPortrait ? 0.02 : 0.042), 0, 1);
     if (matRef.current) {
       matRef.current.opacity = 0.92 * scrollFade;
       const nextSize = isPortrait ? 0.036 : 0.048;

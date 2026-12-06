@@ -22,9 +22,15 @@ export function App() {
   const railRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let stableInnerH = window.innerHeight;
+    let lastInnerW = window.innerWidth;
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - stableInnerH);
     const updateMax = () => {
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (Math.abs(window.innerWidth - lastInnerW) > 2) {
+        stableInnerH = window.innerHeight;
+        lastInnerW = window.innerWidth;
+      }
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - stableInnerH);
     };
     const onScroll = () => {
       const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
