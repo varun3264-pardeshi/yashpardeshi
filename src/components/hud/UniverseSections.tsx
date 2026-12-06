@@ -1,6 +1,6 @@
 import { Award, Check, Copy, Download, ExternalLink, Github, Linkedin, Mail, MapPin, Maximize2, RotateCw, Search, Send, ShieldCheck, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ABOUT_PROFILE,
   EXPERIENCE_ROLES,
@@ -41,7 +41,16 @@ export function UniverseSections({
   replayKey?: number;
 }) {
   const prefersReduced = useReducedMotion();
+  const [smokeActive, setSmokeActive] = useState(true);
   const [activeSkillId, setActiveSkillId] = useState(TOOLKIT_CATEGORIES[0].id);
+
+  useEffect(() => {
+    setSmokeActive(true);
+    const timer = window.setTimeout(() => {
+      setSmokeActive(false);
+    }, 2750);
+    return () => window.clearTimeout(timer);
+  }, [replayKey]);
   const [previewProject, setPreviewProject] = useState<UniverseProject | null>(null);
   const [selectedCred, setSelectedCred] = useState<UniverseCredential | null>(null);
   const [flippedCredIds, setFlippedCredIds] = useState<Record<string, boolean>>({});
@@ -139,8 +148,8 @@ export function UniverseSections({
       <section id="hero" className="uv-hero-stage" data-phase={introPhase}>
         <div className="uv-container">
           <div key={replayKey} className="uv-hero-portrait-wrap">
-            {/* Swirling HUD Smoke Release Plumes that burst across center then part left & right */}
-            {!prefersReduced && (
+            {/* Swirling HUD Smoke Release Plumes that burst across center then unmount cleanly after reveal */}
+            {!prefersReduced && smokeActive && (
               <div className="uv-smoke-curtain-stage" aria-hidden="true">
                 <motion.div
                   className="uv-smoke-puff puff-center"
@@ -166,6 +175,7 @@ export function UniverseSections({
             <motion.img
               src={resolveAssetUrl(PROFILE.portrait)}
               alt="Yash Pardeshi formal studio portrait"
+              decoding="async"
               className="uv-hero-portrait-img"
               initial={
                 prefersReduced
@@ -535,17 +545,10 @@ export function UniverseSections({
           </div>
 
           <div className="uv-creds-arc">
-            {visibleCredentials.map((cred, idx) => {
+            {visibleCredentials.map((cred) => {
               const isFlipped = Boolean(flippedCredIds[cred.id]);
               return (
-                <motion.div
-                  key={cred.id}
-                  className="uv-cred-flip-wrap"
-                  initial={{ opacity: 0.96, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 'some' }}
-                  transition={{ duration: 0.4, delay: (idx % 6) * 0.04 }}
-                >
+                <div key={cred.id} className="uv-cred-flip-wrap">
                   <motion.div
                     className="uv-cred-flip-inner"
                     animate={{ rotateY: isFlipped ? 180 : 0 }}
@@ -574,6 +577,8 @@ export function UniverseSections({
                           <img
                             src={resolveAssetUrl(cred.badgeImage)}
                             alt={cred.title}
+                            loading="lazy"
+                            decoding="async"
                             style={{ width: 42, height: 42, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }}
                           />
                         )}
@@ -622,7 +627,7 @@ export function UniverseSections({
                       </div>
                     </div>
                   </motion.div>
-                </motion.div>
+                </div>
               );
             })}
           </div>

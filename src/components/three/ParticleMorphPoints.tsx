@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 
-const PARTICLE_COUNT = 2200;
+const PARTICLE_COUNT = 1650;
 
 /** Maps rasterized pixel coordinates into a fixed-size particle position buffer. */
 function coordsToFloatArray(coords: Array<[number, number]>): Float32Array {
@@ -97,9 +97,18 @@ export function ParticleMorphPoints({
     };
   }, [geometry]);
 
-  useFrame(({ clock, camera, size: frameSize }) => {
+  useFrame(({ clock, camera, size: frameSize }, delta) => {
     const pts = pointsRef.current;
     if (!pts) return;
+
+    const progress = scrollRef?.current ?? 0;
+    const scrollFade = 1 - THREE.MathUtils.clamp((progress - 0.012) / 0.048, 0, 1);
+    if (matRef.current) {
+      matRef.current.opacity = 0.92 * scrollFade;
+    }
+    pts.visible = scrollFade > 0.01;
+    if (!pts.visible) return;
+
     const isPortrait = frameSize.width / Math.max(1, frameSize.height) < 0.85;
 
     if (isPortrait && camera instanceof THREE.PerspectiveCamera) {
@@ -114,13 +123,6 @@ export function ParticleMorphPoints({
       pts.position.set(0, 1.05, -2.8);
     }
 
-    const progress = scrollRef?.current ?? 0;
-    const scrollFade = 1 - THREE.MathUtils.clamp((progress - 0.012) / 0.048, 0, 1);
-    if (matRef.current) {
-      matRef.current.opacity = 0.92 * scrollFade;
-    }
-    pts.visible = scrollFade > 0.01;
-
     const posAttr = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = posAttr.array as Float32Array;
     const target = isPortrait
@@ -131,14 +133,16 @@ export function ParticleMorphPoints({
         ? targetsDesktopA
         : targetsDesktopB;
     const t = clock.getElapsedTime();
+    const dt = Math.min(delta, 0.05);
+    const lerp = 1 - Math.exp(-5.4 * dt);
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const ix = i * 3;
       const shimmerY = Math.sin(t * 1.4 + i * 0.13) * 0.018;
       const shimmerX = Math.cos(t * 1.1 + i * 0.07) * 0.012;
-      arr[ix] += (target[ix] + shimmerX - arr[ix]) * 0.085;
-      arr[ix + 1] += (target[ix + 1] + shimmerY - arr[ix + 1]) * 0.085;
-      arr[ix + 2] += (target[ix + 2] - arr[ix + 2]) * 0.085;
+      arr[ix] += (target[ix] + shimmerX - arr[ix]) * lerp;
+      arr[ix + 1] += (target[ix + 1] + shimmerY - arr[ix + 1]) * lerp;
+      arr[ix + 2] += (target[ix + 2] - arr[ix + 2]) * lerp;
     }
     posAttr.needsUpdate = true;
   });

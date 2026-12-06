@@ -56,12 +56,11 @@ function createMistTexture(): THREE.CanvasTexture | null {
 
 function CosmicAtmosphere({ scrollRef }: { scrollRef: MutableRefObject<number> }) {
   const mistA = useRef<THREE.Mesh>(null);
-  const mistB = useRef<THREE.Mesh>(null);
   const starsRef = useRef<THREE.Points>(null);
 
   const mistTex = useMemo(() => createMistTexture(), []);
   const starsGeo = useMemo(() => {
-    const count = 1400;
+    const count = 950;
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (((i * 73) % 1000) / 1000 - 0.5) * 44;
@@ -88,9 +87,6 @@ function CosmicAtmosphere({ scrollRef }: { scrollRef: MutableRefObject<number> }
     if (mistA.current) {
       mistA.current.position.z = -46 + scrollRef.current * -10;
     }
-    if (mistB.current) {
-      mistB.current.rotation.z = Math.sin(t * 0.08) * 0.02;
-    }
     if (starsRef.current) {
       starsRef.current.rotation.z += delta * 0.008;
     }
@@ -102,21 +98,28 @@ function CosmicAtmosphere({ scrollRef }: { scrollRef: MutableRefObject<number> }
         <pointsMaterial color="#F2EAD4" size={0.045} transparent opacity={0.75} depthWrite={false} />
       </points>
 
-      <mesh ref={mistA} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.7, -46]}>
+      <mesh ref={mistA} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.65, -46]}>
         <planeGeometry args={[48, 160]} />
-        <meshBasicMaterial map={mistTex} transparent opacity={0.85} depthWrite={false} />
-      </mesh>
-
-      <mesh ref={mistB} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.45, -46]}>
-        <planeGeometry args={[48, 160]} />
-        <meshBasicMaterial color="#9E9787" map={mistTex} transparent opacity={0.32} depthWrite={false} />
+        <meshBasicMaterial color="#DED7C6" map={mistTex} transparent opacity={0.92} depthWrite={false} />
       </mesh>
     </>
   );
 }
 
+/** Distance-culls a 3D chapter subtree when far from the active camera plane. */
+function CullableChapter({ z, range = 44, children }: { z: number; range?: number; children: ReactNode }) {
+  const groupRef = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => {
+    if (groupRef.current) {
+      groupRef.current.visible = Math.abs(camera.position.z - z) < range;
+    }
+  });
+  return <group ref={groupRef}>{children}</group>;
+}
+
 /** Opening theatrical volumetric smoke burst that swells in the center, then parts left & right to reveal Hero. */
 function SmokeRevealCurtain3D({ smokeKey }: { smokeKey: number }) {
+  const groupRef = useRef<THREE.Group>(null);
   const leftRef = useRef<THREE.Mesh>(null);
   const rightRef = useRef<THREE.Mesh>(null);
   const centerRef = useRef<THREE.Mesh>(null);
@@ -127,12 +130,20 @@ function SmokeRevealCurtain3D({ smokeKey }: { smokeKey: number }) {
 
   useEffect(() => {
     startTimeRef.current = null;
+    if (groupRef.current) {
+      groupRef.current.visible = true;
+    }
   }, [smokeKey]);
 
   useFrame(({ clock }) => {
     const now = clock.getElapsedTime();
     if (startTimeRef.current === null) startTimeRef.current = now;
     const elapsed = now - startTimeRef.current;
+
+    if (elapsed >= 2.85) {
+      if (groupRef.current) groupRef.current.visible = false;
+      return;
+    }
 
     // 0 -> 0.85s: swirl/build smoke across center; 0.85s -> 2.6s: part left & right smoothly
     const partProgress = THREE.MathUtils.clamp((elapsed - 0.75) / 1.75, 0, 1);
@@ -158,7 +169,7 @@ function SmokeRevealCurtain3D({ smokeKey }: { smokeKey: number }) {
   });
 
   return (
-    <group position={[0, 0.25, 2.3]}>
+    <group ref={groupRef} position={[0, 0.25, 2.3]}>
       <mesh ref={centerRef} position={[0, -0.1, 0.2]}>
         <planeGeometry args={[7.2, 5.2]} />
         <meshBasicMaterial color="#DED6C2" map={plumeTex} transparent opacity={0.9} depthWrite={false} />
@@ -194,7 +205,8 @@ function HaloRingChapter() {
 
   useEffect(() => () => sparksGeo.dispose(), [sparksGeo]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
+    if (Math.abs(camera.position.z - -15) >= 44) return;
     if (ringGroup.current) {
       ringGroup.current.rotation.z = clock.getElapsedTime() * 0.06;
     }
@@ -270,7 +282,8 @@ function ToolkitPolyhedronChapter() {
 
   useEffect(() => () => constellationGeo.g.dispose(), [constellationGeo]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
+    if (Math.abs(camera.position.z - -47) >= 44) return;
     if (icoRef.current) {
       icoRef.current.rotation.y = clock.getElapsedTime() * 0.18;
       icoRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.12) * 0.12;
@@ -360,7 +373,8 @@ function JourneyPortalsChapter() {
 
 function ExperienceOrbitChapter() {
   const ringRef = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
+    if (Math.abs(camera.position.z - -74) >= 44) return;
     if (ringRef.current) {
       ringRef.current.rotation.z = clock.getElapsedTime() * 0.14;
     }
@@ -391,7 +405,7 @@ function CredentialsSunChapter() {
 }
 
 function CameraFlightController({ scrollRef }: { scrollRef: MutableRefObject<number> }) {
-  useFrame(({ camera, pointer, size, scene }) => {
+  useFrame(({ camera, pointer, size, scene }, delta) => {
     const progress = scrollRef.current;
     const isPortrait = size.width / Math.max(1, size.height) < 0.85;
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -408,10 +422,13 @@ function CameraFlightController({ scrollRef }: { scrollRef: MutableRefObject<num
     const targetZ = 7.5 - progress * 128;
     const targetX = pointer.x * (isPortrait ? 0.08 : 0.42);
     const targetY = 0.25 + pointer.y * (isPortrait ? 0.05 : 0.22);
+    const dt = Math.min(delta, 0.05);
+    const dampZ = 1 - Math.exp(-7.5 * dt);
+    const dampXY = 1 - Math.exp(-5.5 * dt);
 
-    camera.position.z += (targetZ - camera.position.z) * 0.08;
-    camera.position.x += (targetX - camera.position.x) * 0.06;
-    camera.position.y += (targetY - camera.position.y) * 0.06;
+    camera.position.z += (targetZ - camera.position.z) * dampZ;
+    camera.position.x += (targetX - camera.position.x) * dampXY;
+    camera.position.y += (targetY - camera.position.y) * dampXY;
     camera.lookAt(camera.position.x * 0.35, 0.1, camera.position.z - 12);
   });
   return null;
@@ -429,7 +446,11 @@ export function UniverseSceneCanvas({
   return (
     <div className="uv-canvas-layer" aria-hidden="true">
       <WebGLErrorBoundary>
-        <Canvas camera={{ position: [0, 0.25, 7.5], fov: 46 }} dpr={[1, 1.75]}>
+        <Canvas
+          camera={{ position: [0, 0.25, 7.5], fov: 46 }}
+          dpr={[1, 1.35]}
+          gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
+        >
           <color attach="background" args={['#08080C']} />
           <fogExp2 attach="fog" args={['#08080C', 0.042]} />
           <ambientLight intensity={0.45} />
@@ -439,13 +460,27 @@ export function UniverseSceneCanvas({
           <CosmicAtmosphere scrollRef={scrollRef} />
           <SmokeRevealCurtain3D smokeKey={smokeKey} />
           <ParticleMorphPoints phase={introPhase} scrollRef={scrollRef} />
-          <HaloRingChapter />
-          <SpotlightSlabsChapter />
-          <ToolkitPolyhedronChapter />
-          <NumbersPillarsChapter />
-          <ExperienceOrbitChapter />
-          <JourneyPortalsChapter />
-          <CredentialsSunChapter />
+          <CullableChapter z={-15}>
+            <HaloRingChapter />
+          </CullableChapter>
+          <CullableChapter z={-35} range={48}>
+            <SpotlightSlabsChapter />
+          </CullableChapter>
+          <CullableChapter z={-47}>
+            <ToolkitPolyhedronChapter />
+          </CullableChapter>
+          <CullableChapter z={-62}>
+            <NumbersPillarsChapter />
+          </CullableChapter>
+          <CullableChapter z={-74}>
+            <ExperienceOrbitChapter />
+          </CullableChapter>
+          <CullableChapter z={-97} range={48}>
+            <JourneyPortalsChapter />
+          </CullableChapter>
+          <CullableChapter z={-120}>
+            <CredentialsSunChapter />
+          </CullableChapter>
         </Canvas>
       </WebGLErrorBoundary>
     </div>
