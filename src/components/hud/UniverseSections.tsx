@@ -1,5 +1,5 @@
 import { Award, Check, Copy, Download, ExternalLink, Github, Linkedin, Mail, MapPin, Maximize2, RotateCw, Search, Send, ShieldCheck, X } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ABOUT_PROFILE,
@@ -33,6 +33,57 @@ const CRED_TABS: Array<{ id: CredFilterTab; label: string }> = [
   { id: 'industry', label: 'Industry & Community' },
 ];
 
+function HeroSmokePortrait() {
+  const [smokeActive, setSmokeActive] = useState(true);
+  const [portraitRevealed, setPortraitRevealed] = useState(false);
+
+  useEffect(() => {
+    const revealTimer = window.setTimeout(() => {
+      setPortraitRevealed(true);
+    }, 1550);
+    const smokeTimer = window.setTimeout(() => {
+      setSmokeActive(false);
+    }, 2900);
+    return () => {
+      window.clearTimeout(revealTimer);
+      window.clearTimeout(smokeTimer);
+    };
+  }, []);
+
+  return (
+    <div className="uv-hero-portrait-wrap">
+      {smokeActive && (
+        <div className="uv-smoke-curtain-stage" aria-hidden="true">
+          <div className="uv-smoke-puff puff-center" />
+          <div className="uv-smoke-puff puff-left" />
+          <div className="uv-smoke-puff puff-right" />
+        </div>
+      )}
+
+      <img
+        src={resolveAssetUrl(PROFILE.portrait)}
+        alt="Yash Pardeshi formal studio portrait"
+        decoding="async"
+        className="uv-hero-portrait-img"
+        data-revealed={portraitRevealed ? 'true' : 'false'}
+        style={
+          portraitRevealed
+            ? {
+                opacity: 1,
+                transform: 'translate3d(0, 0, 0) scale(1)',
+                filter: 'contrast(1.05) brightness(0.95)',
+              }
+            : {
+                opacity: 0,
+                transform: 'translate3d(0, 24px, 0) scale(0.96)',
+                filter: 'blur(14px) brightness(0.35)',
+              }
+        }
+      />
+    </div>
+  );
+}
+
 export function UniverseSections({
   introPhase,
   replayKey = 0,
@@ -40,17 +91,7 @@ export function UniverseSections({
   introPhase: 'portfolio' | 'name';
   replayKey?: number;
 }) {
-  const prefersReduced = useReducedMotion();
-  const [smokeActive, setSmokeActive] = useState(true);
   const [activeSkillId, setActiveSkillId] = useState(TOOLKIT_CATEGORIES[0].id);
-
-  useEffect(() => {
-    setSmokeActive(true);
-    const timer = window.setTimeout(() => {
-      setSmokeActive(false);
-    }, 2900);
-    return () => window.clearTimeout(timer);
-  }, [replayKey]);
   const [previewProject, setPreviewProject] = useState<UniverseProject | null>(null);
   const [selectedCred, setSelectedCred] = useState<UniverseCredential | null>(null);
   const [flippedCredIds, setFlippedCredIds] = useState<Record<string, boolean>>({});
@@ -147,57 +188,7 @@ export function UniverseSections({
       {/* CHAPTER 00 — SMOKE RELEASE -> PORTFOLIO -> YASH PARDESHI HERO REVEAL */}
       <section id="hero" className="uv-hero-stage" data-phase={introPhase}>
         <div className="uv-container">
-          <div key={replayKey} className="uv-hero-portrait-wrap">
-            {/* Swirling HUD Smoke Release Plumes that billow across center and part cleanly before face reveal */}
-            {!prefersReduced && smokeActive && (
-              <div className="uv-smoke-curtain-stage" aria-hidden="true">
-                <motion.div
-                  className="uv-smoke-puff puff-center"
-                  initial={{ opacity: 0.25, scale: 0.55 }}
-                  animate={{ opacity: [0.25, 0.98, 0.92, 0], scale: [0.55, 1.05, 1.35, 1.85] }}
-                  transition={{ duration: 2.05, times: [0, 0.25, 0.55, 1], ease: [0.22, 1, 0.36, 1] }}
-                />
-                <motion.div
-                  className="uv-smoke-puff puff-left"
-                  initial={{ opacity: 0.2, x: '16%', scale: 0.75 }}
-                  animate={{
-                    opacity: [0.2, 0.94, 0.85, 0],
-                    x: ['16%', '4%', '-55%', '-92%'],
-                    scale: [0.75, 1.05, 1.3, 1.55],
-                  }}
-                  transition={{ duration: 2.35, times: [0, 0.28, 0.65, 1], ease: [0.22, 1, 0.36, 1] }}
-                />
-                <motion.div
-                  className="uv-smoke-puff puff-right"
-                  initial={{ opacity: 0.2, x: '-16%', scale: 0.75 }}
-                  animate={{
-                    opacity: [0.2, 0.94, 0.85, 0],
-                    x: ['-16%', '-4%', '55%', '92%'],
-                    scale: [0.75, 1.05, 1.3, 1.55],
-                  }}
-                  transition={{ duration: 2.35, times: [0, 0.28, 0.65, 1], ease: [0.22, 1, 0.36, 1] }}
-                />
-              </div>
-            )}
-
-            <motion.img
-              src={resolveAssetUrl(PROFILE.portrait)}
-              alt="Yash Pardeshi formal studio portrait"
-              decoding="async"
-              className="uv-hero-portrait-img"
-              initial={
-                prefersReduced
-                  ? { opacity: 1 }
-                  : { opacity: 0, y: 24, scale: 0.96, filter: 'blur(14px) brightness(0.35)' }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px) brightness(0.95)' }}
-              transition={
-                prefersReduced
-                  ? { duration: 0.2 }
-                  : { duration: 1.05, delay: 1.55, ease: [0.22, 1, 0.36, 1] }
-              }
-            />
-          </div>
+          <HeroSmokePortrait key={replayKey} />
 
           <div className="uv-hero-corners">
             <div className="uv-corner-block">
