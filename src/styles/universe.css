@@ -898,6 +898,247 @@ body {
   border-top: 1px dashed rgba(235, 224, 195, 0.22);
 }
 
+/* Tactical Threat AI Interactive Lab */
+.uv-tactical-lab {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uv-tactical-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--uv-border);
+  background: rgba(14, 15, 22, 0.9);
+}
+
+.uv-tactical-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.uv-tactical-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--uv-gold);
+  min-width: 190px;
+}
+
+.uv-tactical-slider input {
+  accent-color: var(--uv-gold);
+}
+
+.uv-tactical-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.uv-tactical-viewport {
+  position: relative;
+  min-height: 290px;
+  border-radius: 14px;
+  border: 1px solid var(--uv-border-strong);
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(239, 230, 207, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 230, 207, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(28, 30, 42, 0.95), rgba(8, 9, 14, 0.98));
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.uv-tactical-viewport.mode-thermal {
+  background:
+    linear-gradient(rgba(255, 168, 92, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 168, 92, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 46% 42%, rgba(92, 34, 24, 0.55), rgba(10, 10, 16, 0.98) 72%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.uv-tactical-viewport.mode-night {
+  background:
+    linear-gradient(rgba(116, 224, 152, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(116, 224, 152, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(16, 52, 30, 0.65), rgba(6, 12, 9, 0.98) 74%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.uv-tactical-hud-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--uv-gold-warm);
+  background: rgba(8, 9, 14, 0.65);
+  border-bottom: 1px solid rgba(235, 224, 195, 0.12);
+}
+
+.uv-tactical-radar-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(239, 230, 207, 0.14);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.uv-tactical-box {
+  position: absolute;
+  border-radius: 6px;
+  border: 1.5px solid var(--uv-gold);
+  background: rgba(239, 230, 207, 0.07);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.uv-tactical-box.sev-high {
+  border-color: #f97352;
+  background: rgba(249, 115, 82, 0.12);
+}
+
+.uv-tactical-box.sev-med {
+  border-color: #e8b85c;
+  background: rgba(232, 184, 92, 0.1);
+}
+
+.uv-tactical-box-tag {
+  position: absolute;
+  top: -20px;
+  left: -1px;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(8, 9, 14, 0.92);
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--uv-gold);
+}
+
+.uv-tactical-box.sev-high .uv-tactical-box-tag {
+  color: #ffa58e;
+}
+
+.uv-tactical-box.sev-med .uv-tactical-box-tag {
+  color: #f2cf84;
+}
+
+.uv-tactical-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uv-tactical-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.uv-tactical-kpi {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--uv-border);
+  background: rgba(16, 17, 25, 0.92);
+}
+
+.uv-tactical-kpi span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--uv-muted);
+}
+
+.uv-tactical-kpi strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--uv-gold);
+}
+
+.uv-tactical-feed {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--uv-border);
+  background: rgba(16, 17, 25, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uv-tactical-feed-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(235, 224, 195, 0.14);
+}
+
+.uv-tactical-sev {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--uv-gold);
+}
+
+.uv-tactical-sev.sev-high {
+  color: #ffa58e;
+}
+
+.uv-tactical-sev.sev-med {
+  color: #f2cf84;
+}
+
+.uv-tactical-empty {
+  font-size: 12px;
+  color: var(--uv-muted);
+  padding: 8px 0;
+}
+
+.uv-tactical-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--uv-border);
+  background: rgba(20, 21, 30, 0.9);
+  font-size: 12px;
+  color: var(--uv-muted);
+}
+
+@media (max-width: 760px) {
+  .uv-tactical-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uv-tactical-viewport {
+    min-height: 240px;
+  }
+}
+
 @media (max-width: 900px), (orientation: portrait) {
   .uv-hero-stage {
     min-height: 100dvh;

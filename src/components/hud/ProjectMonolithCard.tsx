@@ -1,6 +1,6 @@
 import { ArrowUpRight, ExternalLink, Monitor, Play, Smartphone, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { resolveAssetUrl, type UniverseProject } from '../../data/universeData';
 
 function SlabVisual({ project }: { project: UniverseProject }) {
@@ -121,16 +121,206 @@ function ClinicalDomainPreview() {
   );
 }
 
+type TacticalSeverity = 'HIGH' | 'MED' | 'LOW';
+type OpticalMode = 'thermal' | 'night' | 'grid';
+
+interface TacticalTarget {
+  id: string;
+  label: string;
+  sector: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  confidence: number;
+  severity: TacticalSeverity;
+}
+
+interface TacticalScenario {
+  id: string;
+  label: string;
+  region: string;
+  targets: TacticalTarget[];
+}
+
+const TACTICAL_SCENARIOS: TacticalScenario[] = [
+  {
+    id: 'border-eoir',
+    label: 'Border Perimeter EO/IR',
+    region: 'SECTOR NORTH-04 · ELEV 3,420M',
+    targets: [
+      { id: 't1', label: 'UAV-01', sector: 'N-14', x: 18, y: 20, w: 20, h: 22, confidence: 94, severity: 'HIGH' },
+      { id: 't2', label: 'ARMOR-02', sector: 'W-08', x: 54, y: 42, w: 24, h: 24, confidence: 86, severity: 'HIGH' },
+      { id: 't3', label: 'RELAY-07', sector: 'E-19', x: 70, y: 18, w: 18, h: 18, confidence: 74, severity: 'MED' },
+      { id: 't4', label: 'PATROL-11', sector: 'S-03', x: 30, y: 66, w: 22, h: 18, confidence: 64, severity: 'LOW' },
+    ],
+  },
+  {
+    id: 'uav-swarm',
+    label: 'UAV Swarm Thermal',
+    region: 'AIRSPACE DELTA-09 · ALT 1,850M',
+    targets: [
+      { id: 'u1', label: 'SWARM-LEAD', sector: 'C-01', x: 40, y: 22, w: 22, h: 22, confidence: 96, severity: 'HIGH' },
+      { id: 'u2', label: 'DRONE-04', sector: 'N-07', x: 14, y: 34, w: 18, h: 18, confidence: 88, severity: 'HIGH' },
+      { id: 'u3', label: 'DRONE-09', sector: 'E-12', x: 68, y: 36, w: 18, h: 18, confidence: 79, severity: 'MED' },
+      { id: 'u4', label: 'DECOY-02', sector: 'S-15', x: 46, y: 68, w: 16, h: 16, confidence: 62, severity: 'LOW' },
+    ],
+  },
+  {
+    id: 'maritime-sar',
+    label: 'Maritime Convoy SAR',
+    region: 'CORRIDOR WEST-12 · SEA STATE 3',
+    targets: [
+      { id: 'm1', label: 'VESSEL-X', sector: 'M-02', x: 26, y: 30, w: 26, h: 20, confidence: 92, severity: 'HIGH' },
+      { id: 'm2', label: 'ESCORT-03', sector: 'M-05', x: 62, y: 24, w: 20, h: 18, confidence: 81, severity: 'MED' },
+      { id: 'm3', label: 'SKIFF-06', sector: 'M-08', x: 14, y: 62, w: 18, h: 16, confidence: 72, severity: 'MED' },
+      { id: 'm4', label: 'BUOY-14', sector: 'M-11', x: 68, y: 64, w: 16, h: 16, confidence: 63, severity: 'LOW' },
+    ],
+  },
+];
+
+const OPTICAL_MODES: Array<{ id: OpticalMode; label: string }> = [
+  { id: 'thermal', label: 'Thermal IR' },
+  { id: 'night', label: 'Night Vision' },
+  { id: 'grid', label: 'Tactical Grid' },
+];
+
 function TacticalVisionPreview() {
-  const [threshold, setThreshold] = useState(72);
+  const [scenarioId, setScenarioId] = useState<string>(TACTICAL_SCENARIOS[0].id);
+  const [opticalMode, setOpticalMode] = useState<OpticalMode>('thermal');
+  const [threshold, setThreshold] = useState(70);
+
+  const scenario = TACTICAL_SCENARIOS.find((s) => s.id === scenarioId) ?? TACTICAL_SCENARIOS[0];
+  const filteredTargets = useMemo(
+    () => scenario.targets.filter((target) => target.confidence >= threshold),
+    [scenario, threshold]
+  );
+
+  const { threatIndex, alertStatus } = useMemo(() => {
+    if (filteredTargets.length === 0) {
+      return { threatIndex: 0, alertStatus: 'CLEAR' };
+    }
+    const avgConf = filteredTargets.reduce((sum, item) => sum + item.confidence, 0) / filteredTargets.length;
+    const highCount = filteredTargets.filter((item) => item.severity === 'HIGH').length;
+    const medCount = filteredTargets.filter((item) => item.severity === 'MED').length;
+    const score = Math.min(98, Math.round(avgConf * 0.72 + highCount * 14 + medCount * 6));
+    const status = highCount >= 2 ? 'CRITICAL' : highCount === 1 ? 'ELEVATED' : 'MONITORING';
+    return { threatIndex: score, alertStatus: status };
+  }, [filteredTargets]);
+
   return (
-    <div style={{ padding: 24, borderRadius: 12, border: '1px solid rgba(239,230,207,0.2)', background: '#14151D' }}>
-      <div className="uv-mono-kicker">BSERC COMPUTER VISION PIPELINE</div>
-      <h4 style={{ fontSize: 22, margin: '8px 0 12px', color: '#F6F3EB' }}>Anomaly Confidence Threshold: {threshold}%</h4>
-      <input type="range" min={40} max={95} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} style={{ width: '100%', maxWidth: 420 }} />
-      <p style={{ color: 'rgba(246,243,235,0.7)', fontSize: 13 }}>
-        Automated frame saliency filtering &amp; threat classification module built in Python + OpenCV.
-      </p>
+    <div className="uv-tactical-lab">
+      <div className="uv-tactical-controls">
+        <div className="uv-tactical-pill-group">
+          {TACTICAL_SCENARIOS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={scenario.id === item.id ? 'uv-btn-gold' : 'uv-btn-ghost'}
+              onClick={() => setScenarioId(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="uv-tactical-pill-group">
+          {OPTICAL_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              className={opticalMode === mode.id ? 'uv-btn-gold' : 'uv-btn-ghost'}
+              onClick={() => setOpticalMode(mode.id)}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+
+        <label className="uv-tactical-slider">
+          <span>Confidence Threshold: {threshold}%</span>
+          <input
+            type="range"
+            min={45}
+            max={95}
+            value={threshold}
+            onChange={(e) => setThreshold(Number(e.target.value))}
+          />
+        </label>
+      </div>
+
+      <div className="uv-tactical-grid">
+        <div className={`uv-tactical-viewport mode-${opticalMode}`}>
+          <div className="uv-tactical-hud-bar">
+            <span>{scenario.region}</span>
+            <span>OPENCV + SALIENCY · LIVE</span>
+          </div>
+
+          <svg className="uv-tactical-radar-svg" viewBox="0 0 400 250" aria-hidden="true">
+            <circle cx="200" cy="125" r="46" />
+            <circle cx="200" cy="125" r="92" />
+            <circle cx="200" cy="125" r="140" />
+            <line x1="200" y1="8" x2="200" y2="242" />
+            <line x1="20" y1="125" x2="380" y2="125" />
+          </svg>
+
+          {filteredTargets.map((target) => (
+            <div
+              key={target.id}
+              className={`uv-tactical-box sev-${target.severity.toLowerCase()}`}
+              style={{
+                left: `${target.x}%`,
+                top: `${target.y}%`,
+                width: `${target.w}%`,
+                height: `${target.h}%`,
+              }}
+            >
+              <span className="uv-tactical-box-tag">
+                {target.label} · {target.confidence}%
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="uv-tactical-side">
+          <div className="uv-tactical-metrics">
+            <div className="uv-tactical-kpi">
+              <span>ACTIVE DETECTIONS</span>
+              <strong>{filteredTargets.length}</strong>
+            </div>
+            <div className="uv-tactical-kpi">
+              <span>THREAT INDEX</span>
+              <strong>{threatIndex} / 100</strong>
+            </div>
+            <div className="uv-tactical-kpi">
+              <span>ALERT STATUS</span>
+              <strong>{alertStatus}</strong>
+            </div>
+            <div className="uv-tactical-kpi">
+              <span>PIPELINE LATENCY</span>
+              <strong>18.4 ms</strong>
+            </div>
+          </div>
+
+          <div className="uv-tactical-feed">
+            <div className="uv-mono-kicker">TRACKED SIGNATURES</div>
+            {filteredTargets.length === 0 ? (
+              <div className="uv-tactical-empty">No targets above {threshold}% confidence threshold.</div>
+            ) : (
+              filteredTargets.map((target) => (
+                <div key={target.id} className="uv-tactical-feed-row">
+                  <span>
+                    {target.label} ({target.sector})
+                  </span>
+                  <span className={`uv-tactical-sev sev-${target.severity.toLowerCase()}`}>
+                    {target.severity} · {target.confidence}%
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -215,8 +405,17 @@ export function UniversePreviewModal({
 }) {
   const [routeUrl, setRouteUrl] = useState('');
   const [mobileView, setMobileView] = useState(false);
+  const [labViewMode, setLabViewMode] = useState<'lab' | 'streamlit'>('lab');
+
+  useEffect(() => {
+    setRouteUrl('');
+    setLabViewMode('lab');
+  }, [project?.id]);
 
   const activeUrl = routeUrl || (project?.previewUrl ? resolveAssetUrl(project.previewUrl) : '');
+  const isHybridLab = project?.previewKind === 'vision-lab' && Boolean(project.previewUrl);
+  const showingIframe = project?.previewKind === 'iframe' || (isHybridLab && labViewMode === 'streamlit');
+  const fullScreenUrl = showingIframe ? activeUrl : project?.liveUrl ? resolveAssetUrl(project.liveUrl) : '';
 
   return (
     <AnimatePresence>
@@ -250,22 +449,20 @@ export function UniversePreviewModal({
               </div>
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                {project.previewKind === 'iframe' && (
-                  <>
-                    <button
-                      type="button"
-                      className="uv-btn-ghost"
-                      onClick={() => setMobileView((v) => !v)}
-                    >
-                      {mobileView ? <Monitor size={13} /> : <Smartphone size={13} />}
-                      {mobileView ? 'Desktop' : 'Mobile'}
-                    </button>
-                    {activeUrl && (
-                      <a href={activeUrl} target="_blank" rel="noreferrer" className="uv-btn-gold">
-                        Full Screen <ExternalLink size={12} />
-                      </a>
-                    )}
-                  </>
+                {showingIframe && (
+                  <button
+                    type="button"
+                    className="uv-btn-ghost"
+                    onClick={() => setMobileView((v) => !v)}
+                  >
+                    {mobileView ? <Monitor size={13} /> : <Smartphone size={13} />}
+                    {mobileView ? 'Desktop' : 'Mobile'}
+                  </button>
+                )}
+                {fullScreenUrl && (
+                  <a href={fullScreenUrl} target="_blank" rel="noreferrer" className="uv-btn-gold">
+                    Full Screen <ExternalLink size={12} />
+                  </a>
                 )}
                 <a href={project.githubUrl} target="_blank" rel="noreferrer" className="uv-btn-ghost">
                   GitHub <ExternalLink size={12} />
@@ -283,6 +480,25 @@ export function UniversePreviewModal({
                 </button>
               </div>
             </div>
+
+            {isHybridLab && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button
+                  type="button"
+                  className={labViewMode === 'lab' ? 'uv-btn-gold' : 'uv-btn-ghost'}
+                  onClick={() => setLabViewMode('lab')}
+                >
+                  Interactive Threat Lab (Always Online)
+                </button>
+                <button
+                  type="button"
+                  className={labViewMode === 'streamlit' ? 'uv-btn-gold' : 'uv-btn-ghost'}
+                  onClick={() => setLabViewMode('streamlit')}
+                >
+                  Live Streamlit Cloud
+                </button>
+              </div>
+            )}
 
             {project.quickRoutes && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -302,21 +518,35 @@ export function UniversePreviewModal({
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              {project.previewKind === 'iframe' && activeUrl ? (
-                <iframe
-                  key={activeUrl}
-                  src={activeUrl}
-                  title={`${project.titleRegular} Live Preview`}
-                  className="uv-iframe"
-                  style={mobileView ? { width: 390, maxWidth: '100%' } : undefined}
-                />
-              ) : project.previewKind === 'clinical-risk' ? (
-                <ClinicalDomainPreview />
-              ) : (
-                <TacticalVisionPreview />
-              )}
-            </div>
+            {showingIframe && activeUrl ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+                {isHybridLab && (
+                  <div className="uv-tactical-notice">
+                    <span>
+                      Streamlit Free Tier sleeps after inactivity. Click wake inside the frame or open directly in a new tab.
+                    </span>
+                    {project.liveUrl && (
+                      <a href={resolveAssetUrl(project.liveUrl)} target="_blank" rel="noreferrer" className="uv-btn-ghost">
+                        Wake / Open Live Streamlit <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                  <iframe
+                    key={activeUrl}
+                    src={activeUrl}
+                    title={`${project.titleRegular} Live Preview`}
+                    className="uv-iframe"
+                    style={mobileView ? { width: 390, maxWidth: '100%' } : undefined}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                {project.previewKind === 'clinical-risk' ? <ClinicalDomainPreview /> : <TacticalVisionPreview />}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

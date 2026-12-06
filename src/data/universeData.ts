@@ -216,16 +216,10 @@ export const UNIVERSE_PROJECTS: UniverseProject[] = [
     metricValue: 'LIVE',
     metricLabel: 'STREAMLIT',
     align: 'left',
-    previewKind: 'iframe',
+    previewKind: 'vision-lab',
     previewUrl: 'https://varun3264-pardeshi-ai-based-military-intelligence-an-app-lnvm5n.streamlit.app/?embed=true',
     liveUrl: 'https://varun3264-pardeshi-ai-based-military-intelligence-an-app-lnvm5n.streamlit.app/Home',
     githubUrl: 'https://github.com/varun3264-pardeshi/AI-Based-Military-Intelligence-and-Threat-Analysis',
-    quickRoutes: [
-      {
-        label: 'Live Streamlit Embed',
-        url: 'https://varun3264-pardeshi-ai-based-military-intelligence-an-app-lnvm5n.streamlit.app/?embed=true',
-      },
-    ],
   },
   {
     id: 'web-engine-studio',
