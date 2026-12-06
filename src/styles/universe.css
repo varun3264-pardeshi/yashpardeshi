@@ -175,112 +175,23 @@ body {
   align-items: center;
 }
 
-.uv-smoke-curtain-stage {
-  position: absolute;
-  inset: -40px -90px -20px;
-  z-index: 4;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.uv-smoke-puff {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  filter: blur(22px);
-  will-change: transform, opacity;
-}
-
-.uv-smoke-puff.puff-center {
-  background: radial-gradient(circle, rgba(235, 228, 210, 0.95) 0%, rgba(165, 160, 149, 0.62) 48%, transparent 76%);
-  animation: uvSmokeCenter 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.uv-smoke-puff.puff-left {
-  background: radial-gradient(circle at 42% 55%, rgba(225, 217, 200, 0.88) 0%, rgba(135, 130, 122, 0.52) 50%, transparent 74%);
-  animation: uvSmokeLeft 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.uv-smoke-puff.puff-right {
-  background: radial-gradient(circle at 58% 55%, rgba(225, 217, 200, 0.88) 0%, rgba(135, 130, 122, 0.52) 50%, transparent 74%);
-  animation: uvSmokeRight 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes uvSmokeCenter {
-  0% {
-    opacity: 0.28;
-    transform: scale(0.55);
-  }
-  26% {
-    opacity: 0.98;
-    transform: scale(1.06);
-  }
-  58% {
-    opacity: 0.9;
-    transform: scale(1.36);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.88);
-  }
-}
-
-@keyframes uvSmokeLeft {
-  0% {
-    opacity: 0.22;
-    transform: translate3d(16%, 0, 0) scale(0.75);
-  }
-  28% {
-    opacity: 0.94;
-    transform: translate3d(4%, 0, 0) scale(1.06);
-  }
-  66% {
-    opacity: 0.84;
-    transform: translate3d(-58%, 0, 0) scale(1.32);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-94%, 0, 0) scale(1.56);
-  }
-}
-
-@keyframes uvSmokeRight {
-  0% {
-    opacity: 0.22;
-    transform: translate3d(-16%, 0, 0) scale(0.75);
-  }
-  28% {
-    opacity: 0.94;
-    transform: translate3d(-4%, 0, 0) scale(1.06);
-  }
-  66% {
-    opacity: 0.84;
-    transform: translate3d(58%, 0, 0) scale(1.32);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(94%, 0, 0) scale(1.56);
-  }
+.uv-hero-portrait-picture {
+  display: block;
+  width: 100%;
 }
 
 .uv-hero-portrait-img {
+  display: block;
   position: relative;
   z-index: 1;
   width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: top center;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
   filter: contrast(1.05) brightness(0.95);
-  will-change: opacity, transform, filter;
-}
-
-.uv-hero-portrait-img[data-revealed='true'] {
-  transition:
-    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 1.05s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .uv-hero-phase-pill {
@@ -1001,8 +912,8 @@ body {
     padding: 12px 16px;
     gap: 10px;
     align-items: center;
-    background: rgba(8, 8, 12, 0.95);
-    border-bottom: 1px solid rgba(235, 224, 195, 0.12);
+    background: linear-gradient(180deg, rgba(8, 8, 12, 0.58) 0%, rgba(8, 8, 12, 0) 100%);
+    border-bottom: none;
     pointer-events: auto;
   }
   .uv-brand-mark {
@@ -1075,9 +986,6 @@ body {
   .uv-hero-portrait-wrap {
     width: min(330px, 74vw);
   }
-  .uv-smoke-curtain-stage {
-    inset: -24px -36px -12px;
-  }
   .uv-corner-right,
   .uv-toolkit-cluster-head {
     text-align: left;
@@ -1090,11 +998,11 @@ body {
   .uv-project-text,
   .uv-toolkit-panel,
   .uv-toolkit-cluster-card {
-    border-radius: 16px;
-    border: 1px solid rgba(235, 224, 195, 0.16);
-    background: rgba(11, 12, 18, 0.92);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    padding: 20px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    text-shadow: 0 2px 14px rgba(8, 8, 12, 0.82);
   }
   .uv-manifesto-quote {
     font-size: 1.45rem;
