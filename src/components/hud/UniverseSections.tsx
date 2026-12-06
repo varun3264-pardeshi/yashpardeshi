@@ -48,7 +48,7 @@ export function UniverseSections({
     setSmokeActive(true);
     const timer = window.setTimeout(() => {
       setSmokeActive(false);
-    }, 2750);
+    }, 2900);
     return () => window.clearTimeout(timer);
   }, [replayKey]);
   const [previewProject, setPreviewProject] = useState<UniverseProject | null>(null);
@@ -148,26 +148,34 @@ export function UniverseSections({
       <section id="hero" className="uv-hero-stage" data-phase={introPhase}>
         <div className="uv-container">
           <div key={replayKey} className="uv-hero-portrait-wrap">
-            {/* Swirling HUD Smoke Release Plumes that burst across center then unmount cleanly after reveal */}
+            {/* Swirling HUD Smoke Release Plumes that billow across center and part cleanly before face reveal */}
             {!prefersReduced && smokeActive && (
               <div className="uv-smoke-curtain-stage" aria-hidden="true">
                 <motion.div
                   className="uv-smoke-puff puff-center"
-                  initial={{ opacity: 0.92, scale: 0.55 }}
-                  animate={{ opacity: 0, scale: 1.9 }}
-                  transition={{ duration: 2.1, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0.25, scale: 0.55 }}
+                  animate={{ opacity: [0.25, 0.98, 0.92, 0], scale: [0.55, 1.05, 1.35, 1.85] }}
+                  transition={{ duration: 2.05, times: [0, 0.25, 0.55, 1], ease: [0.22, 1, 0.36, 1] }}
                 />
                 <motion.div
                   className="uv-smoke-puff puff-left"
-                  initial={{ opacity: 0.85, x: '18%', scale: 0.9 }}
-                  animate={{ opacity: 0, x: '-65%', scale: 1.45 }}
-                  transition={{ duration: 2.25, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0.2, x: '16%', scale: 0.75 }}
+                  animate={{
+                    opacity: [0.2, 0.94, 0.85, 0],
+                    x: ['16%', '4%', '-55%', '-92%'],
+                    scale: [0.75, 1.05, 1.3, 1.55],
+                  }}
+                  transition={{ duration: 2.35, times: [0, 0.28, 0.65, 1], ease: [0.22, 1, 0.36, 1] }}
                 />
                 <motion.div
                   className="uv-smoke-puff puff-right"
-                  initial={{ opacity: 0.85, x: '-18%', scale: 0.9 }}
-                  animate={{ opacity: 0, x: '65%', scale: 1.45 }}
-                  transition={{ duration: 2.25, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0.2, x: '-16%', scale: 0.75 }}
+                  animate={{
+                    opacity: [0.2, 0.94, 0.85, 0],
+                    x: ['-16%', '-4%', '55%', '92%'],
+                    scale: [0.75, 1.05, 1.3, 1.55],
+                  }}
+                  transition={{ duration: 2.35, times: [0, 0.28, 0.65, 1], ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
             )}
@@ -180,13 +188,13 @@ export function UniverseSections({
               initial={
                 prefersReduced
                   ? { opacity: 1 }
-                  : { opacity: 0, y: 36, scale: 1.07, filter: 'blur(18px) brightness(0.45)' }
+                  : { opacity: 0, y: 24, scale: 0.96, filter: 'blur(14px) brightness(0.35)' }
               }
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px) brightness(0.95)' }}
               transition={
                 prefersReduced
                   ? { duration: 0.2 }
-                  : { duration: 1.25, delay: 0.72, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 1.05, delay: 1.55, ease: [0.22, 1, 0.36, 1] }
               }
             />
           </div>

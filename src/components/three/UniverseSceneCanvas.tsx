@@ -140,31 +140,31 @@ function SmokeRevealCurtain3D({ smokeKey }: { smokeKey: number }) {
     if (startTimeRef.current === null) startTimeRef.current = now;
     const elapsed = now - startTimeRef.current;
 
-    if (elapsed >= 2.85) {
+    if (elapsed >= 2.2) {
       if (groupRef.current) groupRef.current.visible = false;
       return;
     }
 
-    // 0 -> 0.85s: swirl/build smoke across center; 0.85s -> 2.6s: part left & right smoothly
-    const partProgress = THREE.MathUtils.clamp((elapsed - 0.75) / 1.75, 0, 1);
+    // 0 -> 0.5s: billow dense smoke across center; 0.5s -> 1.85s: part left & right cleanly before face reveal
+    const partProgress = THREE.MathUtils.clamp((elapsed - 0.5) / 1.35, 0, 1);
     const smoothPart = partProgress * partProgress * (3 - 2 * partProgress);
-    const fadeOut = 1 - THREE.MathUtils.clamp((elapsed - 1.1) / 1.65, 0, 1);
+    const fadeOut = 1 - THREE.MathUtils.clamp((elapsed - 0.85) / 1.25, 0, 1);
 
     if (leftRef.current) {
-      leftRef.current.position.x = -0.5 - smoothPart * 5.2;
-      leftRef.current.rotation.z = elapsed * 0.12;
-      (leftRef.current.material as THREE.MeshBasicMaterial).opacity = 0.78 * fadeOut;
+      leftRef.current.position.x = -0.4 - smoothPart * 5.8;
+      leftRef.current.rotation.z = elapsed * 0.14;
+      (leftRef.current.material as THREE.MeshBasicMaterial).opacity = 0.86 * fadeOut;
     }
     if (rightRef.current) {
-      rightRef.current.position.x = 0.5 + smoothPart * 5.2;
-      rightRef.current.rotation.z = -elapsed * 0.11;
-      (rightRef.current.material as THREE.MeshBasicMaterial).opacity = 0.78 * fadeOut;
+      rightRef.current.position.x = 0.4 + smoothPart * 5.8;
+      rightRef.current.rotation.z = -elapsed * 0.13;
+      (rightRef.current.material as THREE.MeshBasicMaterial).opacity = 0.86 * fadeOut;
     }
     if (centerRef.current) {
-      const puffScale = 0.85 + Math.min(elapsed, 2.2) * 0.55;
+      const puffScale = 0.85 + Math.min(elapsed, 1.8) * 0.6;
       centerRef.current.scale.set(puffScale, puffScale, 1);
       (centerRef.current.material as THREE.MeshBasicMaterial).opacity =
-        0.92 * (1 - THREE.MathUtils.clamp((elapsed - 0.65) / 1.5, 0, 1));
+        0.95 * (1 - THREE.MathUtils.clamp((elapsed - 0.45) / 1.15, 0, 1));
     }
   });
 
