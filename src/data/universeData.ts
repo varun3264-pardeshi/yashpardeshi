@@ -73,6 +73,10 @@ export interface UniverseCredential {
   highlight?: string;
   badgeImage?: string;
   citationSummary: string;
+  linkedinPostUrl?: string;
+  linkedinPostLabel?: string;
+  verifyUrl?: string;
+  additionalLinks?: Array<{ label: string; url: string }>;
 }
 
 export function resolveAssetUrl(path: string): string {
@@ -376,6 +380,14 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     highlight: 'Top Cohort LoR',
     citationSummary:
       'Awarded formal Letter of Recommendation among top-performing cohort interns for engineering the 25-state Cropped Delta Wing UAV solver and real-time 60 FPS flight simulator.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7527398447243550720/',
+    linkedinPostLabel: 'LinkedIn Post (Autumn Internship)',
+    additionalLinks: [
+      {
+        label: 'Recommendation Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7523952092923875328/',
+      },
+    ],
   },
   {
     id: 'bserc-ai-tech',
@@ -386,6 +398,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: 'BSERC-2026-AI-0182',
     citationSummary:
       'Completed remote AI Tech Internship designing structured LLM prompt workflows and evaluation checks across 15+ technical aerospace modules.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7529570519310852096/',
   },
   {
     id: 'bserc-summer',
@@ -396,6 +409,13 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: 'BSERC-DSI-2026-1867',
     citationSummary:
       'Completed 6+ week research internship building automated OpenCV & Python surveillance interpretation and anomaly detection.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7491875420871495680/',
+    additionalLinks: [
+      {
+        label: 'Project Certificate Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7491879670037053440/',
+      },
+    ],
   },
   {
     id: 'devfest-indore',
@@ -407,6 +427,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     badgeImage: '/assets/devfest-badge.png',
     citationSummary:
       'Official community developer badge holder at Google Developer Groups DevFest Indore 2026.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7530243300067364865/',
   },
   {
     id: 'ms-ai-alg',
@@ -418,6 +439,8 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     highlight: 'Microsoft Verified',
     citationSummary:
       'Verified training across supervised and unsupervised machine learning algorithms, model tuning, and evaluation metrics.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7531365342338682880/',
+    verifyUrl: 'https://coursera.org/verify/2W3TTFPT91ED',
   },
   {
     id: 'ms-foundations',
@@ -428,6 +451,8 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: 'SIO2LJL9BIX1',
     citationSummary:
       'Completed Microsoft foundational machine learning curriculum covering feature engineering, pipelines, and responsible AI.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7497164069267972096/',
+    verifyUrl: 'https://www.coursera.org/account/accomplishments/records/SIO2LJL9BIX1',
   },
   {
     id: 'ms-genai',
@@ -437,6 +462,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     year: 'Nov 2026',
     citationSummary:
       'Completed Microsoft coursework on foundation models, autonomous agent patterns, and applied generative AI workflows.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7487719974317219840/',
   },
   {
     id: 'google-prompting',
@@ -448,6 +474,9 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     highlight: 'Google AI Essentials',
     citationSummary:
       'Completed Google AI Essentials certification on systematic prompt design, iteration, constraints, and multimodal reasoning.',
+    linkedinPostUrl: 'https://www.linkedin.com/in/yash-pardeshi-84898b37a/details/certifications/',
+    linkedinPostLabel: 'View on LinkedIn Certifications',
+    verifyUrl: 'https://coursera.org/verify/B18UZZKRCKRK',
   },
   {
     id: 'google-productivity',
@@ -458,6 +487,8 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: 'FG7CEABH15LJ',
     citationSummary:
       'Applied generative AI workflows for rapid research, documentation synthesis, and software workflow automation.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7533392247246135296/',
+    verifyUrl: 'https://coursera.org/verify/FG7CEABH15LJ',
   },
   {
     id: 'google-intro-ai',
@@ -468,6 +499,8 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: 'JB96STWH05T4',
     citationSummary:
       'Verified foundational coursework in neural networks, modern generative AI capabilities, and practical deployment.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7533045537508392960/',
+    verifyUrl: 'https://coursera.org/verify/JB96STWH05T4',
   },
   {
     id: 'anthropic',
@@ -479,6 +512,8 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     highlight: 'Anthropic Verified',
     citationSummary:
       'Certified by Anthropic in structured Claude reasoning, context grounding, and developer workflow acceleration.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7486384858475327488/',
+    verifyUrl: 'https://verify.skilljar.com/c/48r7pv7db29v',
   },
   {
     id: 'isro-bah',
@@ -489,6 +524,8 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: '2026H2S06BAH-P36696',
     citationSummary:
       'Official national participant recognition building 3-stage PyTorch & OpenCV thermal infrared satellite enhancement.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7500178512302178304/',
+    verifyUrl: 'https://certificate.hack2skill.com/verify/2026H2S06BAH-P36696',
   },
   {
     id: 'sih-2026',
@@ -499,6 +536,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     highlight: 'Top 100 Qualifier',
     citationSummary:
       'Ranked among the Top 100 out of 300+ competing engineering teams in the Medicaps University SIH 2026 internal round.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7511984467570520064/',
   },
   {
     id: 'nasscom-data',
@@ -508,6 +546,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     year: '2026',
     citationSummary:
       'Completed industry credentialing in data engineering workflows, analytics transformations, and AI readiness.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7486463462945247232/',
   },
   {
     id: 'tata-forage',
@@ -518,6 +557,18 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: 'criD8iNogcMo6udXy',
     citationSummary:
       'Completed Tata Group industry simulations spanning GenAI Powered Data Analytics, Data Visualization, and Cybersecurity.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7480563839667851264/',
+    linkedinPostLabel: 'LinkedIn Post (Data Viz)',
+    additionalLinks: [
+      {
+        label: 'GenAI Analytics Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7476972218795675648/',
+      },
+      {
+        label: 'Cybersecurity Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7476969996720619521/',
+      },
+    ],
   },
   {
     id: 'tcs-ion',
@@ -528,6 +579,14 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     credentialId: '279243-33140621-1016',
     citationSummary:
       'Completed TCS iON Career Edge Young Professional & AI Foundation certification.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7530840298923601920/',
+    linkedinPostLabel: 'LinkedIn Post (AI Foundation)',
+    additionalLinks: [
+      {
+        label: 'Young Professional Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7497165259850510336/',
+      },
+    ],
   },
   {
     id: 'cisco-infosys-outskill',
@@ -537,5 +596,18 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     year: '2026',
     citationSummary:
       'Completed specialized industry modules covering Cisco Data Science, Infosys Springboard Deep Learning, and Outskill Generative AI.',
+    linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7518305031536861184/',
+    linkedinPostLabel: 'Infosys Deep Learning Post',
+    verifyUrl: 'https://www.credly.com/badges/0e8711b2-ebc4-4b87-9bfb-e63fc05a528e/linked_in_profile',
+    additionalLinks: [
+      {
+        label: 'Cisco Data Science Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7487875706228695040/',
+      },
+      {
+        label: 'Outskill GenAI Post',
+        url: 'https://www.linkedin.com/feed/update/urn:li:activity:7497162799559856128/',
+      },
+    ],
   },
 ];

@@ -1,4 +1,4 @@
-import { Award, Check, Copy, Download, Github, Linkedin, Mail, MapPin, Maximize2, RotateCw, Search, Send, ShieldCheck, X } from 'lucide-react';
+import { Award, Check, Copy, Download, ExternalLink, Github, Linkedin, Mail, MapPin, Maximize2, RotateCw, Search, Send, ShieldCheck, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
@@ -805,6 +805,43 @@ export function UniverseSections({
               </p>
               {selectedCred.credentialId && (
                 <div className="uv-mono-kicker">CREDENTIAL ID: {selectedCred.credentialId}</div>
+              )}
+
+              {(selectedCred.linkedinPostUrl || selectedCred.verifyUrl || selectedCred.additionalLinks?.length) && (
+                <div className="uv-cred-modal-actions">
+                  {selectedCred.linkedinPostUrl && (
+                    <a
+                      href={selectedCred.linkedinPostUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="uv-btn-gold"
+                    >
+                      <Linkedin size={14} /> {selectedCred.linkedinPostLabel ?? 'View LinkedIn Post'}{' '}
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
+                  {selectedCred.verifyUrl && (
+                    <a
+                      href={selectedCred.verifyUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="uv-btn-ghost"
+                    >
+                      <ShieldCheck size={14} /> Verify Credential <ExternalLink size={12} />
+                    </a>
+                  )}
+                  {selectedCred.additionalLinks?.map((extra) => (
+                    <a
+                      key={extra.url}
+                      href={extra.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="uv-btn-ghost"
+                    >
+                      <Linkedin size={13} /> {extra.label} <ExternalLink size={12} />
+                    </a>
+                  ))}
+                </div>
               )}
             </motion.div>
           </motion.div>

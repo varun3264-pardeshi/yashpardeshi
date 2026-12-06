@@ -910,6 +910,15 @@ body {
   background: #ffffff;
 }
 
+.uv-cred-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px dashed rgba(235, 224, 195, 0.22);
+}
+
 @media (max-width: 900px), (orientation: portrait) {
   .uv-hero-stage {
     min-height: 100dvh;

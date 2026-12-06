@@ -57,5 +57,9 @@ describe('Universe Portfolio Data & Verification', () => {
     expect(ids).toContain('2W3TTFPT91ED');
     expect(ids).toContain('48r7pv7db29v');
     expect(ids).toContain('2026H2S06BAH-P36696');
+    for (const cred of UNIVERSE_CREDENTIALS) {
+      expect(cred.linkedinPostUrl).toBeTruthy();
+      expect(cred.linkedinPostUrl).toMatch(/^https:\/\/www\.linkedin\.com\//);
+    }
   });
 });
