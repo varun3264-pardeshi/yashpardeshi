@@ -81,7 +81,7 @@ export function ParticleMorphPoints({
       targetsDesktopA: rasterizeLines(['PORTFOLIO'], 680, 140, 8.6, 1.9),
       targetsDesktopB: rasterizeLines(['YASH PARDESHI'], 860, 140, 10.2, 1.85),
       targetsMobileA: rasterizeLines(['PORTFOLIO'], 620, 140, 4.1, 1.05),
-      targetsMobileB: rasterizeLines(['YASH', 'PARDESHI'], 620, 220, 4.0, 2.05),
+      targetsMobileB: rasterizeLines(['YASH', 'PARDESHI'], 620, 220, 3.9, 1.95),
     };
   }, []);
 
@@ -106,9 +106,9 @@ export function ParticleMorphPoints({
       const heroDist = 10.3;
       const visH = 2 * heroDist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
       const visW = visH * (frameSize.width / Math.max(1, frameSize.height));
-      const fitScale = Math.min(1, (visW * 0.86) / 4.0);
+      const fitScale = Math.min(1, (visW * 0.86) / 3.9);
       pts.scale.setScalar(fitScale);
-      pts.position.set(0, 1.68, -2.8);
+      pts.position.set(0, 2.05, -2.8);
     } else {
       pts.scale.setScalar(1);
       pts.position.set(0, 1.05, -2.8);

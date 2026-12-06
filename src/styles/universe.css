@@ -910,6 +910,15 @@ body {
   background: #ffffff;
 }
 
+@media (max-width: 900px), (orientation: portrait) {
+  .uv-hero-stage {
+    min-height: 100dvh;
+    justify-content: center;
+    padding-top: clamp(136px, 22dvh, 280px);
+    padding-bottom: 36px;
+  }
+}
+
 @media (max-width: 900px) {
   .uv-navbar {
     padding: 12px 16px;
@@ -983,8 +992,8 @@ body {
     scroll-margin-top: 66px;
   }
   .uv-hero-stage {
-    min-height: 100svh;
-    padding: 72px 16px 26px;
+    padding-left: 16px;
+    padding-right: 16px;
     scroll-margin-top: 66px;
   }
   .uv-hero-portrait-wrap {
@@ -1143,5 +1152,15 @@ body {
 @media (max-width: 480px) {
   .uv-hero-portrait-wrap {
     width: min(300px, 72vw);
+  }
+}
+
+@media (max-height: 700px) and (max-width: 900px) {
+  .uv-hero-stage {
+    padding-top: clamp(104px, 17dvh, 140px);
+    padding-bottom: 20px;
+  }
+  .uv-hero-portrait-wrap {
+    width: min(230px, 60vw);
   }
 }
