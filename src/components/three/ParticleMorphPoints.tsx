@@ -1,15 +1,13 @@
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 
-const PARTICLE_COUNT = 1650;
-
 /** Maps rasterized pixel coordinates into a fixed-size particle position buffer. */
-function coordsToFloatArray(coords: Array<[number, number]>): Float32Array {
-  const result = new Float32Array(PARTICLE_COUNT * 3);
+function coordsToFloatArray(coords: Array<[number, number]>, count: number): Float32Array {
+  const result = new Float32Array(count * 3);
   if (coords.length === 0) return result;
 
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
+  for (let i = 0; i < count; i++) {
     const pt = coords[Math.floor((i * 97) % coords.length)];
     result[i * 3] = pt[0] + (((i * 31) % 100) / 100 - 0.5) * 0.04;
     result[i * 3 + 1] = pt[1] + (((i * 17) % 100) / 100 - 0.5) * 0.04;
@@ -19,14 +17,21 @@ function coordsToFloatArray(coords: Array<[number, number]>): Float32Array {
 }
 
 /** Samples single-line or stacked two-line serif typography into 3D particle coordinates. */
-function rasterizeLines(lines: string[], width: number, height: number, scaleX: number, scaleY: number): Float32Array {
-  if (typeof document === 'undefined') return new Float32Array(PARTICLE_COUNT * 3);
+function rasterizeLines(
+  lines: string[],
+  width: number,
+  height: number,
+  scaleX: number,
+  scaleY: number,
+  count: number
+): Float32Array {
+  if (typeof document === 'undefined') return new Float32Array(count * 3);
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return new Float32Array(PARTICLE_COUNT * 3);
+  if (!ctx) return new Float32Array(count * 3);
 
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#ffffff';
@@ -52,24 +57,26 @@ function rasterizeLines(lines: string[], width: number, height: number, scaleX: 
     }
   }
 
-  return coordsToFloatArray(coords);
+  return coordsToFloatArray(coords, count);
 }
 
 export function ParticleMorphPoints({
   phase,
   scrollRef,
+  isMobileGpu = false,
 }: {
   phase: 'portfolio' | 'name';
   scrollRef?: MutableRefObject<number>;
+  isMobileGpu?: boolean;
 }) {
   const pointsRef = useRef<THREE.Points>(null);
   const matRef = useRef<THREE.PointsMaterial>(null);
-  const size = useThree((s) => s.size);
-  const isPortraitViewport = size.width / Math.max(1, size.height) < 0.85;
+  const frameCountRef = useRef(0);
+  const particleCount = isMobileGpu ? 900 : 1650;
 
   const { initialPos, targetsDesktopA, targetsDesktopB, targetsMobileA, targetsMobileB } = useMemo(() => {
-    const init = new Float32Array(PARTICLE_COUNT * 3);
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const init = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
       const angle = i * 2.39996;
       const radius = 1.5 + (i % 19) * 0.35;
       init[i * 3] = Math.cos(angle) * radius;
@@ -78,12 +85,12 @@ export function ParticleMorphPoints({
     }
     return {
       initialPos: init,
-      targetsDesktopA: rasterizeLines(['PORTFOLIO'], 680, 140, 8.6, 1.9),
-      targetsDesktopB: rasterizeLines(['YASH PARDESHI'], 860, 140, 10.2, 1.85),
-      targetsMobileA: rasterizeLines(['PORTFOLIO'], 620, 140, 4.1, 1.05),
-      targetsMobileB: rasterizeLines(['YASH', 'PARDESHI'], 620, 220, 3.9, 1.95),
+      targetsDesktopA: rasterizeLines(['PORTFOLIO'], 680, 140, 8.6, 1.9, particleCount),
+      targetsDesktopB: rasterizeLines(['YASH PARDESHI'], 860, 140, 10.2, 1.85, particleCount),
+      targetsMobileA: rasterizeLines(['PORTFOLIO'], 620, 140, 4.1, 1.05, particleCount),
+      targetsMobileB: rasterizeLines(['YASH', 'PARDESHI'], 620, 220, 3.9, 1.95, particleCount),
     };
-  }, []);
+  }, [particleCount]);
 
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -103,13 +110,16 @@ export function ParticleMorphPoints({
 
     const progress = scrollRef?.current ?? 0;
     const scrollFade = 1 - THREE.MathUtils.clamp((progress - 0.012) / 0.048, 0, 1);
+    const isPortrait = frameSize.width / Math.max(1, frameSize.height) < 0.85;
     if (matRef.current) {
       matRef.current.opacity = 0.92 * scrollFade;
+      const nextSize = isPortrait ? 0.036 : 0.048;
+      if (matRef.current.size !== nextSize) {
+        matRef.current.size = nextSize;
+      }
     }
     pts.visible = scrollFade > 0.01;
     if (!pts.visible) return;
-
-    const isPortrait = frameSize.width / Math.max(1, frameSize.height) < 0.85;
 
     if (isPortrait && camera instanceof THREE.PerspectiveCamera) {
       const heroDist = 10.3;
@@ -121,6 +131,11 @@ export function ParticleMorphPoints({
     } else {
       pts.scale.setScalar(1);
       pts.position.set(0, 1.05, -2.8);
+    }
+
+    frameCountRef.current += 1;
+    if (isMobileGpu && frameCountRef.current % 2 !== 0) {
+      return;
     }
 
     const posAttr = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -136,7 +151,7 @@ export function ParticleMorphPoints({
     const dt = Math.min(delta, 0.05);
     const lerp = 1 - Math.exp(-5.4 * dt);
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let i = 0; i < particleCount; i++) {
       const ix = i * 3;
       const shimmerY = Math.sin(t * 1.4 + i * 0.13) * 0.018;
       const shimmerX = Math.cos(t * 1.1 + i * 0.07) * 0.012;
@@ -152,7 +167,7 @@ export function ParticleMorphPoints({
       <pointsMaterial
         ref={matRef}
         color="#EFE6CF"
-        size={isPortraitViewport ? 0.036 : 0.048}
+        size={0.042}
         transparent
         opacity={0.92}
         depthWrite={false}

@@ -19,9 +19,14 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background: var(--uv-obsidian);
   overflow-x: clip;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -38,9 +43,14 @@ body {
 .uv-canvas-layer,
 .uv-canvas-fallback {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 1;
   pointer-events: none;
+  transform: translateZ(0);
   background: radial-gradient(circle at 50% 45%, #161722 0%, #08080C 72%);
 }
 
@@ -104,6 +114,8 @@ body {
   right: 0;
   height: 2px;
   transform-origin: 0%;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, rgba(239, 230, 207, 0.2), var(--uv-gold));
   z-index: 95;
 }

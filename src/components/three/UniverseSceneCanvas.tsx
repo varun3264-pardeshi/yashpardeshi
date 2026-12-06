@@ -17,26 +17,27 @@ class WebGLErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   }
 }
 
-function createMistTexture(): THREE.CanvasTexture | null {
+function createMistTexture(size = 512): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
+  const clouds = size <= 256 ? 32 : 48;
+  const scale = size / 512;
   ctx.clearRect(0, 0, size, size);
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < clouds; i++) {
     const x = (i * 137) % size;
     const y = (i * 211) % size;
-    const r = 70 + (i % 5) * 26;
+    const r = Math.max(8, Math.round((70 + (i % 5) * 26) * scale));
     // Wrap across all 9 toroidal offsets so repeat tiling has zero visible seams
     for (let ox = -size; ox <= size; ox += size) {
       for (let oy = -size; oy <= size; oy += size) {
         const cx = x + ox;
         const cy = y + oy;
-        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+        const grad = ctx.createRadialGradient(cx, cy, 4 * scale, cx, cy, r);
         grad.addColorStop(0, 'rgba(225, 219, 204, 0.16)');
         grad.addColorStop(0.55, 'rgba(155, 150, 140, 0.05)');
         grad.addColorStop(1, 'rgba(10, 10, 14, 0)');
@@ -54,13 +55,20 @@ function createMistTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-function CosmicAtmosphere({ scrollRef }: { scrollRef: MutableRefObject<number> }) {
+function CosmicAtmosphere({
+  scrollRef,
+  mistTex,
+  isMobileGpu,
+}: {
+  scrollRef: MutableRefObject<number>;
+  mistTex: THREE.CanvasTexture | null;
+  isMobileGpu: boolean;
+}) {
   const mistA = useRef<THREE.Mesh>(null);
   const starsRef = useRef<THREE.Points>(null);
 
-  const mistTex = useMemo(() => createMistTexture(), []);
   const starsGeo = useMemo(() => {
-    const count = 950;
+    const count = isMobileGpu ? 450 : 950;
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (((i * 73) % 1000) / 1000 - 0.5) * 44;
@@ -70,14 +78,13 @@ function CosmicAtmosphere({ scrollRef }: { scrollRef: MutableRefObject<number> }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     return g;
-  }, []);
+  }, [isMobileGpu]);
 
   useEffect(() => {
     return () => {
-      mistTex?.dispose();
       starsGeo.dispose();
     };
-  }, [mistTex, starsGeo]);
+  }, [starsGeo]);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
@@ -118,15 +125,18 @@ function CullableChapter({ z, range = 44, children }: { z: number; range?: numbe
 }
 
 /** Opening theatrical volumetric smoke burst that swells in the center, then parts left & right to reveal Hero. */
-function SmokeRevealCurtain3D({ smokeKey }: { smokeKey: number }) {
+function SmokeRevealCurtain3D({
+  smokeKey,
+  plumeTex,
+}: {
+  smokeKey: number;
+  plumeTex: THREE.CanvasTexture | null;
+}) {
   const groupRef = useRef<THREE.Group>(null);
   const leftRef = useRef<THREE.Mesh>(null);
   const rightRef = useRef<THREE.Mesh>(null);
   const centerRef = useRef<THREE.Mesh>(null);
   const startTimeRef = useRef<number | null>(null);
-
-  const plumeTex = useMemo(() => createMistTexture(), []);
-  useEffect(() => () => plumeTex?.dispose(), [plumeTex]);
 
   useEffect(() => {
     startTimeRef.current = null;
@@ -416,14 +426,17 @@ function CameraFlightController({ scrollRef }: { scrollRef: MutableRefObject<num
       }
     }
     if (scene.fog instanceof THREE.FogExp2) {
-      scene.fog.density = isPortrait ? 0.042 + THREE.MathUtils.clamp(progress * 4, 0, 1) * 0.024 : 0.042;
+      const nextDensity = isPortrait ? 0.042 + THREE.MathUtils.clamp(progress * 4, 0, 1) * 0.024 : 0.042;
+      if (Math.abs(scene.fog.density - nextDensity) > 0.0005) {
+        scene.fog.density = nextDensity;
+      }
     }
     // Camera journeys smoothly from z=7.5 (Hero) down to z=-120 (Credentials & Contact Horizon)
     const targetZ = 7.5 - progress * 128;
-    const targetX = pointer.x * (isPortrait ? 0.08 : 0.42);
-    const targetY = 0.25 + pointer.y * (isPortrait ? 0.05 : 0.22);
+    const targetX = isPortrait ? 0 : pointer.x * 0.42;
+    const targetY = isPortrait ? 0.25 : 0.25 + pointer.y * 0.22;
     const dt = Math.min(delta, 0.05);
-    const dampZ = 1 - Math.exp(-7.5 * dt);
+    const dampZ = 1 - Math.exp(-(isPortrait ? 10.5 : 7.5) * dt);
     const dampXY = 1 - Math.exp(-5.5 * dt);
 
     camera.position.z += (targetZ - camera.position.z) * dampZ;
@@ -432,6 +445,51 @@ function CameraFlightController({ scrollRef }: { scrollRef: MutableRefObject<num
     camera.lookAt(camera.position.x * 0.35, 0.1, camera.position.z - 12);
   });
   return null;
+}
+
+function UniverseSceneContent({
+  scrollRef,
+  introPhase,
+  smokeKey,
+  isMobileGpu,
+}: {
+  scrollRef: MutableRefObject<number>;
+  introPhase: 'portfolio' | 'name';
+  smokeKey: number;
+  isMobileGpu: boolean;
+}) {
+  const sharedMistTex = useMemo(() => createMistTexture(isMobileGpu ? 256 : 512), [isMobileGpu]);
+  useEffect(() => () => sharedMistTex?.dispose(), [sharedMistTex]);
+
+  return (
+    <>
+      <CameraFlightController scrollRef={scrollRef} />
+      <CosmicAtmosphere scrollRef={scrollRef} mistTex={sharedMistTex} isMobileGpu={isMobileGpu} />
+      <SmokeRevealCurtain3D smokeKey={smokeKey} plumeTex={sharedMistTex} />
+      <ParticleMorphPoints phase={introPhase} scrollRef={scrollRef} isMobileGpu={isMobileGpu} />
+      <CullableChapter z={-15}>
+        <HaloRingChapter />
+      </CullableChapter>
+      <CullableChapter z={-35} range={48}>
+        <SpotlightSlabsChapter />
+      </CullableChapter>
+      <CullableChapter z={-47}>
+        <ToolkitPolyhedronChapter />
+      </CullableChapter>
+      <CullableChapter z={-62}>
+        <NumbersPillarsChapter />
+      </CullableChapter>
+      <CullableChapter z={-74}>
+        <ExperienceOrbitChapter />
+      </CullableChapter>
+      <CullableChapter z={-97} range={48}>
+        <JourneyPortalsChapter />
+      </CullableChapter>
+      <CullableChapter z={-120}>
+        <CredentialsSunChapter />
+      </CullableChapter>
+    </>
+  );
 }
 
 export function UniverseSceneCanvas({
@@ -443,12 +501,20 @@ export function UniverseSceneCanvas({
   introPhase: 'portfolio' | 'name';
   smokeKey?: number;
 }) {
+  const isMobileGpu = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.innerWidth <= 900 || window.matchMedia('(pointer: coarse)').matches),
+    []
+  );
+
   return (
     <div className="uv-canvas-layer" aria-hidden="true">
       <WebGLErrorBoundary>
         <Canvas
           camera={{ position: [0, 0.25, 7.5], fov: 46 }}
-          dpr={[1, 1.35]}
+          dpr={isMobileGpu ? 1 : [1, 1.35]}
+          resize={{ debounce: { scroll: 300, resize: 250 } }}
           gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
         >
           <color attach="background" args={['#08080C']} />
@@ -456,31 +522,12 @@ export function UniverseSceneCanvas({
           <ambientLight intensity={0.45} />
           <pointLight position={[2, 4, 4]} intensity={2.2} color="#FFF0CB" />
 
-          <CameraFlightController scrollRef={scrollRef} />
-          <CosmicAtmosphere scrollRef={scrollRef} />
-          <SmokeRevealCurtain3D smokeKey={smokeKey} />
-          <ParticleMorphPoints phase={introPhase} scrollRef={scrollRef} />
-          <CullableChapter z={-15}>
-            <HaloRingChapter />
-          </CullableChapter>
-          <CullableChapter z={-35} range={48}>
-            <SpotlightSlabsChapter />
-          </CullableChapter>
-          <CullableChapter z={-47}>
-            <ToolkitPolyhedronChapter />
-          </CullableChapter>
-          <CullableChapter z={-62}>
-            <NumbersPillarsChapter />
-          </CullableChapter>
-          <CullableChapter z={-74}>
-            <ExperienceOrbitChapter />
-          </CullableChapter>
-          <CullableChapter z={-97} range={48}>
-            <JourneyPortalsChapter />
-          </CullableChapter>
-          <CullableChapter z={-120}>
-            <CredentialsSunChapter />
-          </CullableChapter>
+          <UniverseSceneContent
+            scrollRef={scrollRef}
+            introPhase={introPhase}
+            smokeKey={smokeKey}
+            isMobileGpu={isMobileGpu}
+          />
         </Canvas>
       </WebGLErrorBoundary>
     </div>

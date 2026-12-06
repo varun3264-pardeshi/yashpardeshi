@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react';
-import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { UniverseSections } from './components/hud/UniverseSections';
 import { UniverseSceneCanvas } from './components/three/UniverseSceneCanvas';
@@ -19,12 +19,37 @@ export function App() {
   const [replayKey, setReplayKey] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const scrollRef = useRef(0);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const railRef = useRef<HTMLDivElement>(null);
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    scrollRef.current = latest;
-  });
+  useEffect(() => {
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const updateMax = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+    const onScroll = () => {
+      const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      scrollRef.current = p;
+      if (railRef.current) {
+        railRef.current.style.transform = `scaleX(${p})`;
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateMax, { passive: true });
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            updateMax();
+            onScroll();
+          })
+        : null;
+    observer?.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateMax);
+      observer?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -36,7 +61,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div>
-        <motion.div className="uv-scroll-rail" style={{ scaleX }} aria-hidden="true" />
+        <div ref={railRef} className="uv-scroll-rail" aria-hidden="true" />
 
         <header className="uv-navbar">
           <a
