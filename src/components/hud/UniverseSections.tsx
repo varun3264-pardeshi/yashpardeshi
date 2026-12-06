@@ -55,7 +55,7 @@ export function UniverseSections({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState('');
-  const [formState, setFormState] = useState<'idle' | 'err' | 'ok'>('idle');
+  const [formState, setFormState] = useState<'idle' | 'sending' | 'ok' | 'fallback' | 'err'>('idle');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const activeCategory = TOOLKIT_CATEGORIES.find((c) => c.id === activeSkillId) ?? TOOLKIT_CATEGORIES[0];
@@ -85,21 +85,52 @@ export function UniverseSections({
     outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(PROFILE.email)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
   });
   const recruiterLinks = buildMailLinks(recruiterSubject, recruiterBody);
-  const recruiterMailto = recruiterLinks.mailto;
   const [formLinks, setFormLinks] = useState<ReturnType<typeof buildMailLinks> | null>(null);
 
-  const handleContact = (e: FormEvent) => {
+  const handleContact = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.includes('@') || msg.trim().length < 5) {
       setFormState('err');
       return;
     }
-    const subject = `Portfolio Inquiry from ${name.trim()}`;
-    const body = `${msg.trim()}\n\n— ${name.trim()}\nReply to: ${email.trim()}`;
+    const senderName = name.trim();
+    const senderEmail = email.trim();
+    const senderMsg = msg.trim();
+    const subject = `Portfolio Inquiry from ${senderName}`;
+    const body = `${senderMsg}\n\n— ${senderName}\nReply to: ${senderEmail}`;
     const links = buildMailLinks(subject, body);
     setFormLinks(links);
-    window.location.href = links.mailto;
-    setFormState('ok');
+    setFormState('sending');
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: senderName,
+          email: senderEmail,
+          message: senderMsg,
+          _subject: subject,
+          _replyto: senderEmail,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && (data.success === 'true' || data.success === true)) {
+        setFormState('ok');
+        setName('');
+        setEmail('');
+        setMsg('');
+        return;
+      }
+      setFormState('fallback');
+    } catch {
+      setFormState('fallback');
+    }
   };
 
   return (
@@ -168,6 +199,7 @@ export function UniverseSections({
       <section id="enter" className="uv-chapter uv-enter-chapter">
         <div className="uv-container">
           <motion.div
+            className="uv-enter-panel"
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -234,8 +266,19 @@ export function UniverseSections({
                 <a href="#work" className="uv-btn-gold">
                   View Selected Work
                 </a>
-                <a href={resolveAssetUrl(PROFILE.resumePdf)} download className="uv-btn-ghost">
-                  <Download size={13} /> Download CV
+                <a
+                  href={resolveAssetUrl(PROFILE.resumePdf)}
+                  download="Yash_Pardeshi_Resume_Photo_2026.pdf"
+                  className="uv-btn-ghost"
+                >
+                  <Download size={13} /> Resume (Photo)
+                </a>
+                <a
+                  href={resolveAssetUrl(PROFILE.cvPdf)}
+                  download="Yash_Pardeshi_CV_2026.pdf"
+                  className="uv-btn-ghost"
+                >
+                  <Download size={13} /> Full CV
                 </a>
               </div>
             </motion.div>
@@ -287,6 +330,7 @@ export function UniverseSections({
       <section id="skills" className="uv-chapter">
         <div className="uv-container uv-toolkit-grid">
           <motion.div
+            className="uv-toolkit-panel"
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.25 }}
@@ -311,7 +355,7 @@ export function UniverseSections({
             </div>
           </motion.div>
 
-          <div>
+          <div className="uv-toolkit-cluster-card">
             <div className="uv-toolkit-cluster-head">
               <span className="uv-mono-kicker">CONSTELLATION CLUSTER · {activeCategory.label}</span>
             </div>
@@ -431,7 +475,7 @@ export function UniverseSections({
 
       {/* CHAPTER 06 — THE JOURNEY GLOWING TUNNEL PORTALS */}
       <section id="journey" className="uv-chapter" style={{ gap: 48 }}>
-        <div className="uv-container" style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
+        <div className="uv-container uv-journey-stack">
           {JOURNEY_MILESTONES.map((step) => (
             <motion.div
               key={step.id}
@@ -475,7 +519,7 @@ export function UniverseSections({
             </label>
           </div>
 
-          <div className="uv-tags-row" style={{ marginBottom: 20 }} role="tablist" aria-label="Filter certificates">
+          <div className="uv-tags-row uv-cred-tabs" style={{ marginBottom: 20 }} role="tablist" aria-label="Filter certificates">
             {CRED_TABS.map((t) => (
               <button
                 key={t.id}
@@ -497,9 +541,9 @@ export function UniverseSections({
                 <motion.div
                   key={cred.id}
                   className="uv-cred-flip-wrap"
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0.96, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{ duration: 0.4, delay: (idx % 6) * 0.04 }}
                 >
                   <motion.div
@@ -599,15 +643,21 @@ export function UniverseSections({
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
-                <a href={recruiterMailto} className="uv-btn-gold" style={{ justifyContent: 'center' }}>
+                <a
+                  href={recruiterLinks.gmail}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="uv-btn-gold"
+                  style={{ justifyContent: 'center' }}
+                >
                   <Mail size={14} /> Email Me Directly
                 </a>
                 <div className="uv-mail-alt-row">
-                  <a href={recruiterLinks.gmail} target="_blank" rel="noreferrer" className="uv-btn-ghost">
-                    Send via Gmail
-                  </a>
                   <a href={recruiterLinks.outlook} target="_blank" rel="noreferrer" className="uv-btn-ghost">
                     Send via Outlook
+                  </a>
+                  <a href={recruiterLinks.mailto} className="uv-btn-ghost">
+                    Open Mail App
                   </a>
                 </div>
                 <button type="button" className="uv-btn-ghost" onClick={handleCopyEmail} style={{ justifyContent: 'space-between' }}>
@@ -622,8 +672,19 @@ export function UniverseSections({
               </div>
 
               <div className="uv-proj-actions">
-                <a href={resolveAssetUrl(PROFILE.resumePdf)} download className="uv-btn-gold">
-                  <Download size={14} /> Download CV
+                <a
+                  href={resolveAssetUrl(PROFILE.resumePdf)}
+                  download="Yash_Pardeshi_Resume_Photo_2026.pdf"
+                  className="uv-btn-gold"
+                >
+                  <Download size={14} /> Resume (Photo)
+                </a>
+                <a
+                  href={resolveAssetUrl(PROFILE.cvPdf)}
+                  download="Yash_Pardeshi_CV_2026.pdf"
+                  className="uv-btn-gold"
+                >
+                  <Download size={14} /> Full CV
                 </a>
                 <a href={PROFILE.github} target="_blank" rel="noreferrer" className="uv-btn-ghost">
                   <Github size={14} /> GitHub
@@ -642,12 +703,12 @@ export function UniverseSections({
               {formState === 'err' && <div className="uv-mono-kicker" style={{ color: '#f87171' }}>Please complete all fields cleanly.</div>}
               {formState === 'ok' && (
                 <div className="uv-mono-kicker" style={{ color: '#86efac', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span>Opening your email app with this message to {PROFILE.email}.</span>
+                  <span>Message sent directly to {PROFILE.email}!</span>
                   {formLinks && (
                     <span style={{ color: 'var(--uv-muted)' }}>
-                      Email app didn&apos;t open?{' '}
+                      Also open in{' '}
                       <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
-                        Send via Gmail
+                        Gmail
                       </a>{' '}
                       ·{' '}
                       <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
@@ -657,10 +718,30 @@ export function UniverseSections({
                   )}
                 </div>
               )}
+              {formState === 'fallback' && (
+                <div className="uv-mono-kicker" style={{ color: '#fbbf24', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <span>Direct relay unavailable — send your drafted message via:</span>
+                  {formLinks && (
+                    <span style={{ color: 'var(--uv-muted)' }}>
+                      <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                        Send via Gmail
+                      </a>{' '}
+                      ·{' '}
+                      <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                        Send via Outlook
+                      </a>{' '}
+                      ·{' '}
+                      <a href={formLinks.mailto} style={{ color: 'var(--uv-gold)' }}>
+                        Mail App
+                      </a>
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div>
-                <button type="submit" className="uv-btn-gold">
-                  <Send size={13} /> Send Email to Yash
+                <button type="submit" className="uv-btn-gold" disabled={formState === 'sending'}>
+                  <Send size={13} /> {formState === 'sending' ? 'Sending...' : 'Send Message'}
                 </button>
               </div>
             </form>

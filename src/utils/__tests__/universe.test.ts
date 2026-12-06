@@ -15,7 +15,9 @@ describe('Universe Portfolio Data & Verification', () => {
   it('enforces city-only location, cosmic portrait path, and about dossier', () => {
     expect(PROFILE.location).toBe('Indore, MP, India');
     expect(PROFILE.portrait).toBe('/assets/yash-portrait-cosmic.png');
-    expect(PROFILE.resumePdf).toBe('/assets/Yash_Pardeshi_Resume_2026.pdf');
+    expect(PROFILE.resumePdf).toBe('/assets/Yash_Pardeshi_Resume_Photo_2026.pdf');
+    expect(PROFILE.cvPdf).toBe('/assets/Yash_Pardeshi_CV_2026.pdf');
+    expect(PROFILE.resumePdf).not.toBe(PROFILE.cvPdf);
     expect(ABOUT_PROFILE.paragraphs.length).toBeGreaterThanOrEqual(2);
     expect(ABOUT_PROFILE.pillars).toHaveLength(3);
     expect(resolveAssetUrl('https://example.com/a')).toBe('https://example.com/a');

@@ -391,7 +391,7 @@ function CredentialsSunChapter() {
 }
 
 function CameraFlightController({ scrollRef }: { scrollRef: MutableRefObject<number> }) {
-  useFrame(({ camera, pointer, size }) => {
+  useFrame(({ camera, pointer, size, scene }) => {
     const progress = scrollRef.current;
     const isPortrait = size.width / Math.max(1, size.height) < 0.85;
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -400,6 +400,9 @@ function CameraFlightController({ scrollRef }: { scrollRef: MutableRefObject<num
         camera.fov = targetFov;
         camera.updateProjectionMatrix();
       }
+    }
+    if (scene.fog instanceof THREE.FogExp2) {
+      scene.fog.density = isPortrait ? 0.042 + THREE.MathUtils.clamp(progress * 4, 0, 1) * 0.024 : 0.042;
     }
     // Camera journeys smoothly from z=7.5 (Hero) down to z=-120 (Credentials & Contact Horizon)
     const targetZ = 7.5 - progress * 128;
@@ -435,7 +438,7 @@ export function UniverseSceneCanvas({
           <CameraFlightController scrollRef={scrollRef} />
           <CosmicAtmosphere scrollRef={scrollRef} />
           <SmokeRevealCurtain3D smokeKey={smokeKey} />
-          <ParticleMorphPoints phase={introPhase} />
+          <ParticleMorphPoints phase={introPhase} scrollRef={scrollRef} />
           <HaloRingChapter />
           <SpotlightSlabsChapter />
           <ToolkitPolyhedronChapter />

@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 
 const PARTICLE_COUNT = 2200;
@@ -55,8 +55,15 @@ function rasterizeLines(lines: string[], width: number, height: number, scaleX: 
   return coordsToFloatArray(coords);
 }
 
-export function ParticleMorphPoints({ phase }: { phase: 'portfolio' | 'name' }) {
+export function ParticleMorphPoints({
+  phase,
+  scrollRef,
+}: {
+  phase: 'portfolio' | 'name';
+  scrollRef?: MutableRefObject<number>;
+}) {
   const pointsRef = useRef<THREE.Points>(null);
+  const matRef = useRef<THREE.PointsMaterial>(null);
   const size = useThree((s) => s.size);
   const isPortraitViewport = size.width / Math.max(1, size.height) < 0.85;
 
@@ -74,7 +81,7 @@ export function ParticleMorphPoints({ phase }: { phase: 'portfolio' | 'name' }) 
       targetsDesktopA: rasterizeLines(['PORTFOLIO'], 680, 140, 8.6, 1.9),
       targetsDesktopB: rasterizeLines(['YASH PARDESHI'], 860, 140, 10.2, 1.85),
       targetsMobileA: rasterizeLines(['PORTFOLIO'], 620, 140, 4.1, 1.05),
-      targetsMobileB: rasterizeLines(['YASH', 'PARDESHI'], 620, 220, 4.15, 2.25),
+      targetsMobileB: rasterizeLines(['YASH', 'PARDESHI'], 620, 220, 4.0, 2.05),
     };
   }, []);
 
@@ -96,16 +103,23 @@ export function ParticleMorphPoints({ phase }: { phase: 'portfolio' | 'name' }) 
     const isPortrait = frameSize.width / Math.max(1, frameSize.height) < 0.85;
 
     if (isPortrait && camera instanceof THREE.PerspectiveCamera) {
-      const dist = Math.abs(camera.position.z - -2.8);
-      const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const heroDist = 10.3;
+      const visH = 2 * heroDist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
       const visW = visH * (frameSize.width / Math.max(1, frameSize.height));
-      const fitScale = Math.min(1, (visW * 0.86) / 4.15);
+      const fitScale = Math.min(1, (visW * 0.86) / 4.0);
       pts.scale.setScalar(fitScale);
-      pts.position.set(0, 1.38, -2.8);
+      pts.position.set(0, 1.68, -2.8);
     } else {
       pts.scale.setScalar(1);
       pts.position.set(0, 1.05, -2.8);
     }
+
+    const progress = scrollRef?.current ?? 0;
+    const scrollFade = 1 - THREE.MathUtils.clamp((progress - 0.012) / 0.048, 0, 1);
+    if (matRef.current) {
+      matRef.current.opacity = 0.92 * scrollFade;
+    }
+    pts.visible = scrollFade > 0.01;
 
     const posAttr = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = posAttr.array as Float32Array;
@@ -132,6 +146,7 @@ export function ParticleMorphPoints({ phase }: { phase: 'portfolio' | 'name' }) 
   return (
     <points ref={pointsRef} geometry={geometry} position={[0, 1.05, -2.8]}>
       <pointsMaterial
+        ref={matRef}
         color="#EFE6CF"
         size={isPortraitViewport ? 0.036 : 0.048}
         transparent
