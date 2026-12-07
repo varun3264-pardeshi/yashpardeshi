@@ -1352,8 +1352,8 @@ textarea:focus-visible,
   .uv-hero-stage {
     min-height: 100svh;
     justify-content: center;
-    padding-top: clamp(136px, 22svh, 280px);
-    padding-bottom: 36px;
+    padding-top: clamp(168px, 25svh, 290px);
+    padding-bottom: 32px;
   }
 }
 
