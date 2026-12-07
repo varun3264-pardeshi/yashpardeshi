@@ -87,8 +87,11 @@ export default {
 
     const upstreamPath = url.pathname === '/' ? `${ORIGIN_PREFIX}/` : `${ORIGIN_PREFIX}${url.pathname}`;
     const upstreamUrl = `${ORIGIN_HOST}${upstreamPath}${url.search}`;
+    const isMutableDoc = /(\.pdf$|\/og-preview\.jpg$)/i.test(url.pathname);
     const isImmutableAsset =
-      url.pathname.startsWith('/assets/') && /\.(js|css|webp|png|jpg|jpeg|svg|woff2|pdf)$/i.test(url.pathname);
+      !isMutableDoc &&
+      url.pathname.startsWith('/assets/') &&
+      /\.(js|css|webp|png|jpg|jpeg|svg|woff2)$/i.test(url.pathname);
 
     const upstreamResp = await fetch(upstreamUrl, {
       method,
@@ -98,13 +101,18 @@ export default {
         'Accept-Encoding': request.headers.get('Accept-Encoding') || 'gzip, br',
         'User-Agent': 'Cloudflare-Edge-Shield/1.0',
       },
-      cf: {
-        cacheEverything: true,
-        cacheTtlByStatus: {
-          '200-299': isImmutableAsset ? 31536000 : 300,
-          '404': 60,
-        },
-      },
+      cf: isMutableDoc
+        ? {
+            cacheEverything: false,
+            cacheTtl: 0,
+          }
+        : {
+            cacheEverything: true,
+            cacheTtlByStatus: {
+              '200-299': isImmutableAsset ? 31536000 : 300,
+              '404': 60,
+            },
+          },
     });
 
     const headers = new Headers(upstreamResp.headers);
