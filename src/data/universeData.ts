@@ -418,7 +418,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     category: 'industry',
     year: 'Nov 2026',
     highlight: 'Community Badge',
-    badgeImage: '/assets/devfest-badge.png',
+    badgeImage: '/assets/devfest-badge.webp',
     citationSummary:
       'Official community developer badge holder at Google Developer Groups DevFest Indore 2026.',
     linkedinPostUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7530243300067364865/',

@@ -99,23 +99,116 @@ function SlabVisual({ project }: { project: UniverseProject }) {
 }
 
 function ClinicalDomainPreview() {
-  const [age, setAge] = useState(42);
-  const [bmi, setBmi] = useState(25.4);
-  const score = useMemo(() => Math.min(96, Math.max(8, Math.round((age - 20) * 0.48 + Math.max(0, bmi - 21) * 2.1))), [age, bmi]);
+  const [age, setAge] = useState(44);
+  const [bmi, setBmi] = useState(25.6);
+  const [systolicBp, setSystolicBp] = useState(126);
+  const [cholesterol, setCholesterol] = useState(205);
+
+  const { score, tier, tierClass, bmiBand, bpBand, cholBand } = useMemo(() => {
+    const agePts = Math.max(0, (age - 22) * 0.42);
+    const bmiPts = Math.max(0, (bmi - 22) * 1.65);
+    const bpPts = Math.max(0, (systolicBp - 115) * 0.45);
+    const cholPts = Math.max(0, (cholesterol - 175) * 0.22);
+    const computed = Math.min(98, Math.max(6, Math.round(agePts + bmiPts + bpPts + cholPts)));
+    const riskTier =
+      computed >= 72
+        ? { label: 'HIGH RISK', cls: 'tier-high' }
+        : computed >= 48
+          ? { label: 'ELEVATED RISK', cls: 'tier-elevated' }
+          : computed >= 26
+            ? { label: 'MODERATE RISK', cls: 'tier-moderate' }
+            : { label: 'LOW RISK', cls: 'tier-low' };
+    return {
+      score: computed,
+      tier: riskTier.label,
+      tierClass: riskTier.cls,
+      bmiBand: bmi >= 30 ? 'Obese' : bmi >= 25 ? 'Overweight' : 'Optimal',
+      bpBand: systolicBp >= 140 ? 'Stage 2' : systolicBp >= 130 ? 'Stage 1' : systolicBp >= 120 ? 'Elevated' : 'Normal',
+      cholBand: cholesterol >= 240 ? 'High' : cholesterol >= 200 ? 'Borderline' : 'Desirable',
+    };
+  }, [age, bmi, systolicBp, cholesterol]);
 
   return (
-    <div style={{ padding: 24, borderRadius: 12, border: '1px solid rgba(239,230,207,0.2)', background: '#14151D' }}>
-      <div className="uv-mono-kicker">CLINICAL BIOMARKER SCREENER</div>
-      <h4 style={{ fontSize: 22, margin: '8px 0 12px', color: '#F6F3EB' }}>Cohort Risk Score: {score} / 100</h4>
-      <div style={{ display: 'grid', gap: 14, maxWidth: 420 }}>
-        <label style={{ fontSize: 12, color: '#EFE6CF' }}>
-          Age: {age} yrs
-          <input type="range" min={20} max={80} value={age} onChange={(e) => setAge(Number(e.target.value))} style={{ width: '100%' }} />
+    <div className="uv-clinical-lab">
+      <div className="uv-clinical-head">
+        <div>
+          <div className="uv-mono-kicker">PULSEPOINT · 4-BIOMARKER CLINICAL SCREENER</div>
+          <h4 style={{ fontSize: 22, margin: '6px 0 0', color: '#F6F3EB' }}>
+            Cohort Risk Score: {score} / 100
+          </h4>
+        </div>
+        <span className={`uv-clinical-tier ${tierClass}`}>{tier}</span>
+      </div>
+
+      <div className="uv-clinical-meter" aria-label={`Composite clinical risk ${score} out of 100`}>
+        <div className={`uv-clinical-meter-fill ${tierClass}`} style={{ width: `${score}%` }} />
+      </div>
+
+      <div className="uv-clinical-sliders">
+        <label className="uv-clinical-slider">
+          <span>Age: {age} yrs</span>
+          <input
+            type="range"
+            aria-label="Age in years"
+            min={20}
+            max={80}
+            value={age}
+            onChange={(e) => setAge(Number(e.target.value))}
+          />
         </label>
-        <label style={{ fontSize: 12, color: '#EFE6CF' }}>
-          BMI: {bmi.toFixed(1)}
-          <input type="range" min={18} max={38} step={0.2} value={bmi} onChange={(e) => setBmi(Number(e.target.value))} style={{ width: '100%' }} />
+        <label className="uv-clinical-slider">
+          <span>BMI: {bmi.toFixed(1)} kg/m²</span>
+          <input
+            type="range"
+            aria-label="Body Mass Index"
+            min={18}
+            max={40}
+            step={0.2}
+            value={bmi}
+            onChange={(e) => setBmi(Number(e.target.value))}
+          />
         </label>
+        <label className="uv-clinical-slider">
+          <span>Systolic BP: {systolicBp} mmHg</span>
+          <input
+            type="range"
+            aria-label="Systolic Blood Pressure"
+            min={95}
+            max={185}
+            value={systolicBp}
+            onChange={(e) => setSystolicBp(Number(e.target.value))}
+          />
+        </label>
+        <label className="uv-clinical-slider">
+          <span>Total Cholesterol: {cholesterol} mg/dL</span>
+          <input
+            type="range"
+            aria-label="Total Cholesterol"
+            min={140}
+            max={300}
+            value={cholesterol}
+            onChange={(e) => setCholesterol(Number(e.target.value))}
+          />
+        </label>
+      </div>
+
+      <div className="uv-clinical-kpis">
+        <div className="uv-tactical-kpi">
+          <span>AGE COHORT</span>
+          <strong>{age >= 60 ? 'Senior' : age >= 40 ? 'Mid-Adult' : 'Young Adult'}</strong>
+        </div>
+        <div className="uv-tactical-kpi">
+          <span>BMI STATUS</span>
+          <strong>{bmiBand}</strong>
+        </div>
+        <div className="uv-tactical-kpi">
+          <span>BLOOD PRESSURE</span>
+          <strong>{bpBand}</strong>
+        </div>
+        <div className="uv-tactical-kpi">
+          <span>LIPID PROFILE</span>
+          <strong>{cholBand}</strong>
+        </div>
       </div>
     </div>
   );
@@ -410,7 +503,25 @@ export function UniversePreviewModal({
   useEffect(() => {
     setRouteUrl('');
     setLabViewMode('lab');
+    setMobileView(false);
   }, [project?.id]);
+
+  useEffect(() => {
+    if (!project) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setRouteUrl('');
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [project, onClose]);
 
   const activeUrl = routeUrl || (project?.previewUrl ? resolveAssetUrl(project.previewUrl) : '');
   const isHybridLab = project?.previewKind === 'vision-lab' && Boolean(project.previewUrl);
@@ -471,6 +582,7 @@ export function UniversePreviewModal({
                   type="button"
                   className="uv-btn-ghost"
                   aria-label="Close live preview"
+                  title="Close (Esc)"
                   onClick={() => {
                     setRouteUrl('');
                     onClose();
@@ -520,6 +632,14 @@ export function UniversePreviewModal({
 
             {showingIframe && activeUrl ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+                {project.id === 'web-engine-studio' && (
+                  <div className="uv-mobile-desktop-hint">
+                    <span>Desktop 3D Studio viewport — open Full Screen or rotate phone for best editing view.</span>
+                    <a href={activeUrl} target="_blank" rel="noreferrer" className="uv-btn-gold">
+                      Open Full Screen <ExternalLink size={12} />
+                    </a>
+                  </div>
+                )}
                 {isHybridLab && (
                   <div className="uv-tactical-notice">
                     <span>

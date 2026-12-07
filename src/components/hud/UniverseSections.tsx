@@ -1,6 +1,6 @@
 import { Award, Check, Copy, Download, ExternalLink, Github, Linkedin, Mail, MapPin, Maximize2, RotateCw, Search, Send, ShieldCheck, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ABOUT_PROFILE,
   EXPERIENCE_ROLES,
@@ -57,6 +57,22 @@ export function UniverseSections({
   const [formState, setFormState] = useState<'idle' | 'sending' | 'ok' | 'fallback' | 'err'>('idle');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  useEffect(() => {
+    if (!selectedCred) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedCred(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedCred]);
+
   const activeCategory = TOOLKIT_CATEGORIES.find((c) => c.id === activeSkillId) ?? TOOLKIT_CATEGORIES[0];
 
   const visibleCredentials = useMemo(() => {
@@ -88,7 +104,8 @@ export function UniverseSections({
 
   const handleContact = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.includes('@') || msg.trim().length < 5) {
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+    if (!name.trim() || !isValidEmail || msg.trim().length < 5) {
       setFormState('err');
       return;
     }
@@ -133,9 +150,10 @@ export function UniverseSections({
   };
 
   return (
-    <main className="uv-content">
+    <main id="main-content" className="uv-content">
       {/* CHAPTER 00 — SMOKE RELEASE -> PORTFOLIO -> YASH PARDESHI HERO REVEAL */}
       <section id="hero" className="uv-hero-stage" data-phase={introPhase}>
+        <h1 className="uv-sr-only">Yash Pardeshi — Full-Stack &amp; AI/ML Developer Portfolio</h1>
         <div className="uv-container">
           <div className="uv-hero-portrait-wrap" data-replay={replayKey}>
             <picture className="uv-hero-portrait-picture">
@@ -484,6 +502,7 @@ export function UniverseSections({
               <Search size={14} color="#D5C192" />
               <input
                 type="search"
+                aria-label="Search certifications"
                 placeholder="Search BSERC, Microsoft, Google, ID..."
                 value={credQuery}
                 onChange={(e) => setCredQuery(e.target.value)}
@@ -506,7 +525,22 @@ export function UniverseSections({
             ))}
           </div>
 
-          <div className="uv-creds-arc">
+          {visibleCredentials.length === 0 ? (
+            <div className="uv-cred-empty" role="status">
+              <p>No certifications match your search or filter.</p>
+              <button
+                type="button"
+                className="uv-btn-gold"
+                onClick={() => {
+                  setCredQuery('');
+                  setCredTab('all');
+                }}
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="uv-creds-arc">
             {visibleCredentials.map((cred) => {
               const isFlipped = Boolean(flippedCredIds[cred.id]);
               return (
@@ -592,7 +626,8 @@ export function UniverseSections({
                 </div>
               );
             })}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -663,48 +698,81 @@ export function UniverseSections({
             </div>
 
             <form onSubmit={handleContact} style={{ display: 'flex', flexDirection: 'column', gap: 12 }} noValidate>
-              <input className="uv-input" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-              <input className="uv-input" type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <textarea className="uv-input" rows={4} placeholder="Project or role details..." value={msg} onChange={(e) => setMsg(e.target.value)} />
+              <input
+                className="uv-input"
+                aria-label="Your name"
+                autoComplete="name"
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (formState === 'err') setFormState('idle');
+                }}
+              />
+              <input
+                className="uv-input"
+                type="email"
+                aria-label="Email address"
+                autoComplete="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (formState === 'err') setFormState('idle');
+                }}
+              />
+              <textarea
+                className="uv-input"
+                aria-label="Project or role details"
+                rows={4}
+                placeholder="Project or role details..."
+                value={msg}
+                onChange={(e) => {
+                  setMsg(e.target.value);
+                  if (formState === 'err') setFormState('idle');
+                }}
+              />
 
-              {formState === 'err' && <div className="uv-mono-kicker" style={{ color: '#f87171' }}>Please complete all fields cleanly.</div>}
-              {formState === 'ok' && (
-                <div className="uv-mono-kicker" style={{ color: '#86efac', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span>Message sent directly to {PROFILE.email}!</span>
-                  {formLinks && (
-                    <span style={{ color: 'var(--uv-muted)' }}>
-                      Also open in{' '}
-                      <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
-                        Gmail
-                      </a>{' '}
-                      ·{' '}
-                      <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
-                        Outlook
-                      </a>
-                    </span>
-                  )}
-                </div>
-              )}
-              {formState === 'fallback' && (
-                <div className="uv-mono-kicker" style={{ color: '#fbbf24', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span>Direct relay unavailable — send your drafted message via:</span>
-                  {formLinks && (
-                    <span style={{ color: 'var(--uv-muted)' }}>
-                      <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
-                        Send via Gmail
-                      </a>{' '}
-                      ·{' '}
-                      <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
-                        Send via Outlook
-                      </a>{' '}
-                      ·{' '}
-                      <a href={formLinks.mailto} style={{ color: 'var(--uv-gold)' }}>
-                        Mail App
-                      </a>
-                    </span>
-                  )}
-                </div>
-              )}
+              <div role="status" aria-live="polite">
+                {formState === 'err' && <div className="uv-mono-kicker" style={{ color: '#f87171' }}>Please complete all fields with a valid email address.</div>}
+                {formState === 'ok' && (
+                  <div className="uv-mono-kicker" style={{ color: '#86efac', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span>Message sent directly to {PROFILE.email}!</span>
+                    {formLinks && (
+                      <span style={{ color: 'var(--uv-muted)' }}>
+                        Also open in{' '}
+                        <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                          Gmail
+                        </a>{' '}
+                        ·{' '}
+                        <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                          Outlook
+                        </a>
+                      </span>
+                    )}
+                  </div>
+                )}
+                {formState === 'fallback' && (
+                  <div className="uv-mono-kicker" style={{ color: '#fbbf24', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span>Direct relay unavailable — send your drafted message via:</span>
+                    {formLinks && (
+                      <span style={{ color: 'var(--uv-muted)' }}>
+                        <a href={formLinks.gmail} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                          Send via Gmail
+                        </a>{' '}
+                        ·{' '}
+                        <a href={formLinks.outlook} target="_blank" rel="noreferrer" style={{ color: 'var(--uv-gold)' }}>
+                          Send via Outlook
+                        </a>{' '}
+                        ·{' '}
+                        <a href={formLinks.mailto} style={{ color: 'var(--uv-gold)' }}>
+                          Mail App
+                        </a>
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
 
               <div>
                 <button type="submit" className="uv-btn-gold" disabled={formState === 'sending'}>
@@ -755,7 +823,7 @@ export function UniverseSections({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="uv-mono-kicker">{selectedCred.issuer} · {selectedCred.year}</span>
-                <button type="button" className="uv-btn-ghost" onClick={() => setSelectedCred(null)} aria-label="Close credential dialog">
+                <button type="button" className="uv-btn-ghost" onClick={() => setSelectedCred(null)} aria-label="Close credential dialog" title="Close (Esc)">
                   <X size={16} />
                 </button>
               </div>
