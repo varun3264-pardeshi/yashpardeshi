@@ -138,7 +138,7 @@ export const PROFILE = {
   email: 'varunpardeshi3264@gmail.com',
   location: 'Indore, MP, India',
   github: 'https://github.com/varun3264-pardeshi',
-  linkedin: 'https://www.linkedin.com/in/yash-pardeshi-84898b37a/',
+  linkedin: 'https://www.linkedin.com/in/yashpardeshi-dev/',
 };
 
 export const UNIVERSE_PROJECTS: UniverseProject[] = [
@@ -468,7 +468,7 @@ export const UNIVERSE_CREDENTIALS: UniverseCredential[] = [
     highlight: 'Google AI Essentials',
     citationSummary:
       'Completed Google AI Essentials certification on systematic prompt design, iteration, constraints, and multimodal reasoning.',
-    linkedinPostUrl: 'https://www.linkedin.com/in/yash-pardeshi-84898b37a/details/certifications/',
+    linkedinPostUrl: 'https://www.linkedin.com/in/yashpardeshi-dev/details/certifications/',
     linkedinPostLabel: 'View on LinkedIn Certifications',
     verifyUrl: 'https://coursera.org/verify/B18UZZKRCKRK',
   },
